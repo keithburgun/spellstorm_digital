@@ -1,0 +1,63 @@
+/* Board-game skin: art from the physical game's boards (Game Board, side board, stat card) laid over the same layout.
+   Only colours, textures and frames here, never positions or sizes. Images: source/skin/*.webp, inlined by build.py from skin: urls. */
+:root{--cream:#f3e6c4; --gold:#d9b85a; --ink:#0c0814; --plum:#3b1f4f; --rose:#9b4560; --teal:#2f8f80}
+body{background:#07050d url(skin:bg) center 30%/cover fixed !important}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(8,5,16,.15),rgba(8,5,16,.72) 75%)}
+#app{position:relative}
+
+/* player boards: the stat card art under a dark glaze, a coloured edge like the printed card */
+.pp{background:linear-gradient(90deg,rgba(10,6,18,.92),rgba(10,6,18,.78) 45%,rgba(10,6,18,.9)),url(skin:statbg) center/cover !important;
+  border-color:transparent !important;box-shadow:inset 0 0 0 1px rgba(243,230,196,.14),0 6px 18px rgba(0,0,0,.55) !important;border-radius:10px !important}
+#me.pp{box-shadow:inset 0 0 0 1px rgba(243,230,196,.14),inset 0 -3px 0 #b8324f,0 6px 18px rgba(0,0,0,.55) !important}
+#opp.pp{box-shadow:inset 0 0 0 1px rgba(243,230,196,.14),inset 0 3px 0 #6c3a9a,0 6px 18px rgba(0,0,0,.55) !important}
+.pname{color:var(--cream);letter-spacing:.02em}
+.tag{background:none !important;border:1px solid rgba(243,230,196,.25) !important;color:#cdbfa0 !important}
+.por{box-shadow:0 0 0 2px #0b0710,0 0 0 4px var(--gold),0 4px 10px rgba(0,0,0,.6) !important}
+.num{color:var(--cream) !important}
+
+/* health: the stat card's faceted gem hearts on its red track */
+.ci-tk_hp{background-image:url(skin:heart) !important;background-size:contain !important}
+.hpbar{background:linear-gradient(90deg,rgba(184,50,79,.0),rgba(184,50,79,.55) 12%,rgba(120,20,45,.55) 88%,rgba(184,50,79,0));border-radius:3px;box-shadow:0 0 0 3px rgba(150,35,60,.28)}
+.goal{color:var(--cream)}
+
+/* chips: dark slate with a thin cream rule instead of rounded lavender pills */
+.chip{background:rgba(12,8,20,.78) !important;border:1px solid rgba(243,230,196,.28) !important;border-radius:4px !important;
+  color:var(--cream) !important;box-shadow:0 2px 6px rgba(0,0,0,.4)}
+.chip:hover{border-color:var(--gold) !important}
+/* special-card piles wear their art from the side board */
+#cloud .cgrp:nth-child(2) .chip:nth-child(1){background:linear-gradient(rgba(20,6,26,.45),rgba(20,6,26,.7)),url(skin:void) center/22px no-repeat,#1a0c22 !important;border-color:#c04c9a !important;text-shadow:0 1px 2px #000,0 0 4px #000}
+#cloud .cgrp:nth-child(2) .chip:nth-child(2){background:linear-gradient(rgba(0,20,40,.35),rgba(0,20,40,.55)),url(skin:ice) center/cover !important;border-color:#5ec8f0 !important;text-shadow:0 1px 2px #000}
+#cloud .cgrp:nth-child(2) .chip:nth-child(3){background:linear-gradient(rgba(40,25,0,.35),rgba(40,25,0,.55)),url(skin:ash) center/cover !important;border-color:#e0b43a !important;text-shadow:0 1px 2px #000}
+#cloud .cgrp:nth-child(2) .chip:nth-child(4){background:linear-gradient(rgba(40,0,0,.3),rgba(40,0,0,.5)),url(skin:curse) center/cover !important;border-color:#e2433d !important;text-shadow:0 1px 2px #000}
+#cloud .chip.drag{background:linear-gradient(rgba(10,10,40,.3),rgba(10,10,40,.55)),url(skin:dragon) center 35%/cover !important;border-color:#b06ae0 !important;text-shadow:0 1px 2px #000}
+
+/* the Storm Cloud: frosted panel from the side board, with its header */
+#cloud{background:none !important}
+#cloud .crow{background:linear-gradient(rgba(214,200,230,.16),rgba(150,120,180,.10));border-radius:8px;box-shadow:0 0 0 7px rgba(170,145,200,.13),0 0 0 8px rgba(243,230,196,.2),0 10px 26px 6px rgba(0,0,0,.5)}
+#arena{position:relative}
+#arena::before{content:"";position:absolute;inset:4% 0;border-radius:12px;background:radial-gradient(ellipse at center,rgba(10,6,18,.55),rgba(10,6,18,.2) 70%,transparent);pointer-events:none;z-index:-1}
+#cloud>.lbl{color:var(--cream) !important;text-transform:uppercase;letter-spacing:.08em;text-shadow:0 2px 4px rgba(0,0,0,.8)}
+#arena .lbl,.rnd{color:var(--cream) !important;text-shadow:0 2px 4px rgba(0,0,0,.8)}
+#cloud>.lbl::after{content:"";display:inline-block;width:1em;height:1em;margin-left:.35em;vertical-align:-.15em;background:url(skin:cloudico) center/contain no-repeat}
+.card{box-shadow:0 4px 12px rgba(0,0,0,.6) !important}
+
+/* battle area: weather slot in the board's teal with the round tabs, battle slots in plum/rose */
+.wx .slot{background:url(skin:weather) left center/auto 100% no-repeat !important;border-color:transparent !important;box-shadow:none !important}
+.duel .slot{background:rgba(59,31,79,.55) !important;border-style:solid !important;border-color:rgba(160,110,200,.45) !important;border-radius:8px !important;box-shadow:inset 0 0 22px rgba(0,0,0,.5) !important;color:#cdbfe8 !important}
+.duel .slot.yours{background:rgba(155,69,96,.45) !important;border-color:rgba(230,140,170,.55) !important}
+.slotlbl{color:var(--cream) !important}
+.initb{background:url(skin:init) center/contain no-repeat !important;box-shadow:none !important}
+.initb .tk{opacity:0}
+
+/* prompt bar: a dark track like the stat card's rows, gold rule */
+#prompt{background:linear-gradient(90deg,rgba(10,6,18,.95),rgba(30,18,40,.92),rgba(10,6,18,.95)) !important;border-color:transparent !important;border-radius:6px !important;
+  box-shadow:inset 0 0 0 1px rgba(217,184,90,.55),0 6px 18px rgba(0,0,0,.55) !important;color:var(--cream)}
+#prompt .btn{background:linear-gradient(#f4cf5a,#d89b1e) !important;border:1px solid #fff2b8 !important;border-radius:5px !important;color:#24140a !important}
+#prompt .btn.alt,#prompt .chip{background:linear-gradient(#2a1838,#170c20) !important;border:1px solid var(--gold) !important;border-radius:5px !important;color:var(--cream) !important}
+
+/* battle log: dark glass with the storm art bleeding in and the logo on top */
+#logwrap{background:linear-gradient(rgba(8,5,14,.55),rgba(8,5,14,.92) 30%),url(skin:scene) center top/cover !important;border-color:transparent !important;border-radius:10px !important;box-shadow:inset 0 0 0 1px rgba(243,230,196,.16),0 8px 22px rgba(0,0,0,.55) !important}
+#logwrap h2,#logwrap .lh,#logwrap>div:first-child{color:var(--cream) !important;text-transform:uppercase;letter-spacing:.1em}
+.log li{border-color:rgba(243,230,196,.1) !important;color:#e6dcc8}
+.log li.head{color:#f0c66a !important}
+#ver{opacity:.35}

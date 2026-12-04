@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark" class="skin">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -748,6 +748,7 @@ body.pad #start{padding-bottom:64px}
 #padhint .pg.ps.pg-a{color:#8fb3ff}#padhint .pg.ps.pg-b{color:#ff8a8a}#padhint .pg.ps.pg-x{color:#ff9be6}#padhint .pg.ps.pg-y{color:#6fe0c4}
 #padhint .pg.pg-lb,#padhint .pg.pg-rb{border-radius:6px;font-size:10px}
 #padhint .pg.key{border-radius:5px;background:#f3eefc;color:#1d1530;min-width:22px;padding:0 6px;font-size:10px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.28)}
+/*SKIN*/
 </style>
 </head>
 <body>
@@ -2049,7 +2050,7 @@ function langArt(){   // another language: its font (Chinese/Japanese) and the c
 }
 try{tmuteDraw();}catch(e){}   // the title screen's speaker button
 function saveOpt(){try{localStorage.setItem(OKEY,JSON.stringify(OPT));const m=JSON.parse(localStorage.getItem('spellstorm.sync.v1')||'{}');m.omt=Date.now();localStorage.setItem('spellstorm.sync.v1',JSON.stringify(m));}catch(e){}try{SYNC.dirty();}catch(e){}}
-function applyOpt(){document.body.classList.toggle('rm',OPT.motion==='reduced');speed=OPT.speed;document.body.classList.toggle('cb',OPT.cb==='on');const r=document.documentElement;if(OPT.theme==='auto')delete r.dataset.theme;else r.dataset.theme=OPT.theme;}
+function applyOpt(){document.body.classList.toggle('rm',OPT.motion==='reduced');speed=OPT.speed;document.body.classList.toggle('cb',OPT.cb==='on');const r=document.documentElement;r.dataset.theme='dark';r.classList.add('skin');}   // one look: dark, with the board-game skin
 function blankProf(){return {ffa:{g:0,w:0,g3:0,w3:0,g4:0,w4:0,ws:0},tour:null,tbest:{},trophy:{},v:1,games:0,wins:0,streak:0,best:0,hstreak:0,hbest:0,rec:{normal:{},hard:{}},tot:{dmg:0,heal:0,counters:0,ults:0,shards:0},by:{shards:0,health:0},ach:{}};}
 function loadProf(){try{const p=JSON.parse(localStorage.getItem(PKEY)||'null');if(p&&p.v===1)return Object.assign(blankProf(),p);}catch(e){}return blankProf();}
 function saveProf(p){try{p.mt=Date.now();localStorage.setItem(PKEY,JSON.stringify(p));}catch(e){}SYNC.dirty();}
@@ -2434,7 +2435,7 @@ function optionsSheet(confirmReset){
   openOv(`<h2>Options</h2><div class="rules">
   <h3 data-noi18n>🌐 Language</h3><span data-noi18n><button class="btn alt" data-a="langsheet" lang="${I18N.BCP[I18N.lang]||I18N.lang}">${I18N.LANGS[I18N.lang]} ▾</button></span>
   <h3>Animation speed</h3>${seg('speed',[[1.4,'Relaxed'],[1,'Normal'],[0.45,'Fast']])}
-  <h3>Theme</h3>${seg('theme',[['auto','Match device'],['light','Light'],['dark','Dark']])}
+
   <h3>Sound</h3>${sndRow('opts')}
   <h3>Colorblind mode</h3>${seg('cb',[['off','Off'],['on','On']])}<p class="lbl" style="text-align:left">Adds a ▲ Fire, ● Water, ■ Earth tag to every card.</p>
   <h3>CPU difficulty</h3>${seg('diff',[['easy','Easy'],['normal','Normal'],['hard','Hard'],['expert','Expert']])}

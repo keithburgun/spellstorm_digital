@@ -50,7 +50,18 @@ def i18n_assets():
         font = os.path.join(H, 'i18n', l + '_font.woff2')
         if os.path.exists(font): out['fonts'][l] = base64.b64encode(open(font, 'rb').read()).decode()
     return json.dumps(out, separators=(',', ':'))
-page = rd('template.html').replace('/*ENGINE*/', engine).replace('/*IMGS*/', rd('imgs.json')).replace('/*MANUAL*/', rd('manual.json')).replace('/*CORPORATA*/', rd('corporata.css')).replace('/*PAD*/', rd('pad.js')).replace('/*I18N*/', i18n_js()).replace('/*IMGS_I18N*/{}', i18n_assets()).replace('/*CARDART*/', rd('card_art.js'))
+def skin_css():
+    # the board-game skin: url(skin:NAME) -> the inlined source/skin/NAME.webp
+    import base64, re as _re
+    css = _re.sub(r'/\*.*?\*/', '', rd('skin.css'), flags=_re.S)
+    # only with the dark look (html.skin is set by applyOpt): prefix every selector
+    def scope(m):
+        sels = ','.join(('html.skin ' + x.strip()) if not x.strip().startswith(':root') else 'html.skin' for x in m.group(1).split(','))
+        return sels + '{'
+    css = _re.sub(r'(?m)^([^{}@\n][^{}]*)\{', scope, css)
+    return _re.sub(r'url\(skin:(\w+)\)', lambda m: 'url(data:image/webp;base64,' + base64.b64encode(open(os.path.join(H, 'skin', m.group(1) + '.webp'), 'rb').read()).decode() + ')', css)
+
+page = rd('template.html').replace('/*ENGINE*/', engine).replace('/*IMGS*/', rd('imgs.json')).replace('/*MANUAL*/', rd('manual.json')).replace('/*CORPORATA*/', rd('corporata.css')).replace('/*PAD*/', rd('pad.js')).replace('/*I18N*/', i18n_js()).replace('/*IMGS_I18N*/{}', i18n_assets()).replace('/*CARDART*/', rd('card_art.js')).replace('/*SKIN*/', skin_css())
 
 now = datetime.datetime.now(ZoneInfo('America/New_York'))
 web = page.replace('__APP_VERSION__', 'web ' + now.strftime('%Y-%m-%d %H:%M ') + now.tzname())
