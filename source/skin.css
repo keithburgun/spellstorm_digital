@@ -43,7 +43,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background:ra
 .duel .slot{background:rgba(59,31,79,.55) !important;border-style:solid !important;border-color:rgba(160,110,200,.45) !important;border-radius:8px !important;box-shadow:inset 0 0 22px rgba(0,0,0,.5) !important;color:#cdbfe8 !important}
 .duel .slot.yours{background:rgba(155,69,96,.45) !important;border-color:rgba(230,140,170,.55) !important}
 .slotlbl{color:var(--cream) !important}
-.initb{background:url(skin:init) center/contain no-repeat !important;box-shadow:none !important}
+.initb{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M13.5 1.5 4 13.6h6.3L8.8 22.5 20 9.6h-6.6z' fill='%232a1d00'/%3E%3C/svg%3E") center/62% no-repeat,radial-gradient(circle at 35% 30%,#fff1a0,#f6cc33 55%,#dca51c) !important;border-color:#fff3b8 !important;box-shadow:0 0 0 1px rgba(0,0,0,.55),0 0 9px rgba(246,204,51,.85) !important}
 .initb .tk{opacity:0}
 
 /* prompt bar: a dark track like the stat card's rows, gold rule */
