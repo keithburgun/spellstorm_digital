@@ -4645,7 +4645,7 @@ function cloudHTML(){
 function arenaHTML(){
   const w=S.wcur;
   const wx=w?`<button class="wcard ci-w_${w}${on('wflip')?' flip':''}${on('wglit')?' glit':''}" data-a="weather" aria-label="${esc(WEATHER[w].n)}"></button>`
-    :`<div class="slot" style="aspect-ratio:1050/750;width:auto;height:calc(var(--cw)*1.4)">Weather deck<br>${S.wdeck.length} cards</div>`;
+    :`<div class="slot" style="aspect-ratio:1050/750;width:auto;height:calc(var(--cw)*1.4)"></div>`;
   const shop=S.phase==='regroup'||S.phase==='gain';const last=!shop&&S.battle&&S.round===4;const rnd=shop?'Regroup':S.battle?`Round ${S.round} of 4`:'Game start';
   const sd=p=>{const c=S.slot[p];const el=c&&CARDS[c.id].el;let cls='';
     if(c&&on('won')&&FX.wonP===p)cls+=' won';if(c&&S.resolving===p)cls+=' resolving';
