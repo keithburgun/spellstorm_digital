@@ -748,6 +748,32 @@ body.pad #start{padding-bottom:64px}
 #padhint .pg.ps.pg-a{color:#8fb3ff}#padhint .pg.ps.pg-b{color:#ff8a8a}#padhint .pg.ps.pg-x{color:#ff9be6}#padhint .pg.ps.pg-y{color:#6fe0c4}
 #padhint .pg.pg-lb,#padhint .pg.pg-rb{border-radius:6px;font-size:10px}
 #padhint .pg.key{border-radius:5px;background:#f3eefc;color:#1d1530;min-width:22px;padding:0 6px;font-size:10px;box-shadow:inset 0 -2px 0 rgba(0,0,0,.28)}
+
+/* weather line (replaces the weather card) and the card sizes that use the room it freed */
+.wxline{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px;margin:8px 2px 0;padding:6px 12px;border-radius:6px;background:var(--panel);border:1px solid var(--line);font-size:.86rem;line-height:1.3;text-align:left}
+.wxline .rnd{font-size:.8rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.wxline .rnd small{text-transform:none;letter-spacing:0;font-weight:700;color:var(--bolt)}
+.wxline .wxn{all:unset;cursor:pointer;flex:1 1 220px;color:inherit}.wxline .wxn b{font-family:'Corporata',sans-serif;font-size:1.08em}
+.wxline .wxn:focus-visible{outline:2px solid var(--bolt);outline-offset:3px;border-radius:3px}
+.wxline.wnew{animation:wxnew 1s ease-out}@keyframes wxnew{0%{box-shadow:0 0 0 0 rgba(244,196,48,.9)}100%{box-shadow:0 0 0 14px rgba(244,196,48,0)}}
+.wxline.glit{border-color:var(--bolt)}
+@media (prefers-reduced-motion:reduce){.wxline.wnew{animation:none}}
+@media (orientation:landscape) and (min-width:720px) and (min-height:501px){
+  #app:not(.phone) .crow .card{--cw:min(10vw,17vh)}
+  #app:not(.phone) #hand .card{--cw:min(11vw,17.5vh)}
+}
+@media (orientation:portrait){
+  #app:not(.phone) #arena{--cw:min(23.5vw,10.9svh)}
+  #app:not(.phone) #hand .card{--cw:min(33vw,15svh)}
+  .wxline{font-size:.78rem;padding:5px 9px;margin-top:6px}
+}
+/* phones held sideways: the line sits in the battle area, where the weather card was */
+.wxline.inarena{display:none}
+@media (orientation:landscape) and (max-height:500px){#app:not(.phone) #cloud .wxline{display:none}#app:not(.phone) .wxline.inarena{display:flex;margin:0;max-width:min(46vw,300px);align-self:center;font-size:.72rem;padding:4px 8px}}
+/* free-for-all and co-op need the width for 3-4 battle slots */
+#app:has(.ffa) #arena{--cw:inherit!important}
+@media (orientation:landscape) and (min-width:720px) and (min-height:501px){#app:not(.phone):has(.ffa) .crow .card{--cw:min(7.6vw,15.5vh)}}
+#app.phone #arena{--cw:92px}#app.phone #hand .card{--cw:128px}#app.phone .wxline{font-size:.78rem;padding:5px 9px;margin-top:6px}
 /*SKIN*/
 </style>
 </head>
@@ -1040,7 +1066,7 @@ const TSTEPS={
   {t:'Power',d:'R',tg:'#me [data-k="power"]',x:"As you play, you’ll be adding more cards. Gain more Power to unlock higher tiers of cards!"},
   {t:'The Storm Cloud',d:'L',tg:'#cloud .crow',x:"Oh, this? This is where you can obtain new cards for your deck. You can gain cards that are at or below your current tier."},
   {t:'The Storm Cloud',d:'L',tg:'#cloud .drag',x:"There are 3 tiers of cards… actually there’s also Tier IV cards, which are super powerful DRAGONS!"},
-  {t:'Weather Cards',d:'R',tg:'#arena .wcard',x:"Each turn a new Weather card’ll pop out, doing some stuff. Luckily this one’s just a nice breeze, givin’ all of us some resources, but some aren’t so nice."},
+  {t:'Weather Cards',d:'R',tg:'.wxline',x:"Each turn a new Weather card’ll pop out, doing some stuff. Luckily this one’s just a nice breeze, givin’ all of us some resources, but some aren’t so nice."},
   {t:'Playing Cards',d:'L',tg:'#hand',x:"Oh yeah! You can play cards from your hand. Each turn you play one, face-down. Then they get revealed at the same time, and do some magic stuff!"},
   {t:'Playing Cards',d:'R',tg:'#arena .cwheel',x:"There’s like an elemental rock paper scissors thing: Fire beats Earth, Earth beats Water and Water beats Fire. If you counter the opponent, you draw a card."},
   {t:'Playing Cards',d:'R',tg:'#hand',x:"(Drawing cards is a big deal actually in Spellstorm, I’ll tell you why in a bit.)"}],
@@ -1478,13 +1504,13 @@ function cloudHTML(){
   return `<div class="lbl">Storm Cloud</div><div class="crow">${row}</div><div class="cfoot">
    <span class="cgrp"><span class="chip" title="Spellstorm Deck">Deck ${S.sdeck.length}</span></span>
    <span class="cgrp"><button class="chip" data-a="void">VOID ${S.void.length}</button><span class="chip">ICE ${S.special.ice}</span><span class="chip">ASH ${S.special.ash}</span><span class="chip">CURSE ${S.special.curse}</span></span>
-   <span class="cgrp">${top?`<button class="chip drag" data-a="dragon" title="See the top Dragon">Dragons ${S.dragons.length}</button>`:'<span class="chip">Dragons 0</span>'}</span></div>`;
+   <span class="cgrp">${top?`<button class="chip drag" data-a="dragon" title="See the top Dragon">Dragons ${S.dragons.length}</button>`:'<span class="chip">Dragons 0</span>'}</span></div>${wxLine()}`;
 }
+// The weather is a line of text under the Storm Cloud (no card on the board). Tap it to see the weather card.
+function wxLine(x=''){const w=S.wcur;const shop=S.phase==='regroup'||S.phase==='gain';const last=!shop&&S.battle&&S.round===4;
+  const rnd=shop?'Regroup':S.battle?`Round ${S.round} of 4`:'Game start';
+  return `<div class="wxline${x}${on('wflip')?' wnew':''}${on('wglit')?' glit':''}"><span class="rnd${last?' last':''}">${rnd}${last?' <small>(Last round!)</small>':''}</span>${w?`<button class="wxn" data-a="weather" title="Weather"><b>${esc(WEATHER[w].n)}</b>: ${esc(WEATHER_TEXT[w])}</button>`:''}</div>`;}
 function arenaHTML(){
-  const w=S.wcur;
-  const wx=w?`<button class="wcard ci-w_${w}${on('wflip')?' flip':''}${on('wglit')?' glit':''}" data-a="weather" aria-label="${esc(WEATHER[w].n)}"></button>`
-    :`<div class="slot" style="aspect-ratio:1050/750;width:auto;height:calc(var(--cw)*1.4)"></div>`;
-  const shop=S.phase==='regroup'||S.phase==='gain';const last=!shop&&S.battle&&S.round===4;const rnd=shop?'Regroup':S.battle?`Round ${S.round} of 4`:'Game start';
   const sd=p=>{const c=S.slot[p];const el=c&&CARDS[c.id].el;let cls='';
     if(c&&on('won')&&FX.wonP===p)cls+=' won';if(c&&S.resolving===p)cls+=' resolving';
     if(!c)return p?'<div class="slot">Waiting</div>':'<div class="slot yours"><i class="cwslot ci-cwheel" role="img" aria-label="Counter wheel" title="Counter wheel: Fire beats Earth, Earth beats Water, Water beats Fire"></i><span class="slotlbl">Your card</span></div>';
@@ -1492,13 +1518,12 @@ function arenaHTML(){
     if(S.pl[p].rb&&S.rbMore&&S.rbMore[p]&&S.rbMore[p].length){const x=S.rbMore[p][S.rbMore[p].length-1];return `<span class="rbstack">${card(c,'rbjunk',`data-a="slot" data-p="${p}"`)}${card(x,cls,`data-a="rbx" data-u="${x.u}"`)}</span>`;}
     return card(c,(p!==0&&on('flip')?'flip':'')+cls,`data-a="slot" data-p="${p}" style="--elc:${ELC[el]};--bd:${FX.wonP===1?1:-1}"`);};
   const pot=S.potionShow?`<div class="side"><span class="lbl">Potion</span><div class="potion ci-pot_${S.potionShow}" role="img" aria-label="${esc(POTIONS[S.potionShow].n)}"></div></div>`:'';
-  return `${pot}<div class="wx"><div class="rnd ${last?'last':''}">${rnd}${last?'<small>(Last round!)</small>':''}</div>${wx}</div>
-   ${S.pl.length>2?ffaTable(sd)
+  return `${pot}${wxLine(' inarena')}${S.pl.length>2?ffaTable(sd)
    :`<div class="duel"><div class="side"><span class="lbl">${esc(WIZ[S.pl[1].wiz].short)}</span>${sd(1)}</div><div class="side"><span class="lbl">You</span>${sd(0)}</div></div>`}`;
 }
 // Glittering Dust (weather): Earth cards do nothing when resolved but heal 2. Make that hard to miss.
 function glitOn(){return !!(S&&S.wcur==='glitter');}
-function glitFlash(snd){FX.wglit=performance.now()+1300;const w=document.querySelector('#arena .wcard');if(w){w.classList.remove('glit');void w.offsetWidth;w.classList.add('glit');}if(snd!==false)SFX.play('glint');}
+function glitFlash(snd){FX.wglit=performance.now()+1300;const w=document.querySelector('.wxline');if(w){w.classList.remove('glit');void w.offsetWidth;w.classList.add('glit');}if(snd!==false)SFX.play('glint');}
 function glitNote(c){return glitOn()&&CARDS[c.id].el==='E'&&S.pl[0].hand.includes(c)?`<div class="glitnote"><i class="wcard ci-w_glitter"></i><span><b>Glittering Dust is out.</b> Earth cards do nothing this round except heal 2.</span></div>`:'';}
 function handHTML(){
   const pl=pending&&pending.req.k==='play';

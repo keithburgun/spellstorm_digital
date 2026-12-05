@@ -17,7 +17,7 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background:ra
 
 /* health: the stat card's faceted gem hearts on its red track */
 .ci-tk_hp{background-image:url(skin:heart) !important;background-size:contain !important}
-.hpbar{background:linear-gradient(90deg,rgba(184,50,79,.0),rgba(184,50,79,.55) 12%,rgba(120,20,45,.55) 88%,rgba(184,50,79,0));border-radius:3px;box-shadow:0 0 0 3px rgba(150,35,60,.28)}
+.hpbar{background:rgba(150,35,60,.55);border-radius:3px;box-shadow:0 0 0 3px rgba(150,35,60,.55)}
 .goal{color:var(--cream)}
 
 /* chips: dark slate with a thin cream rule instead of rounded lavender pills */
@@ -39,7 +39,6 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background:ra
 .card{box-shadow:0 4px 12px rgba(0,0,0,.6) !important}
 
 /* battle area: weather slot in the board's teal with the round tabs, battle slots in plum/rose */
-.wx .slot{background:url(skin:weather) left center/auto 100% no-repeat !important;border-color:transparent !important;box-shadow:none !important}
 .duel .slot{background:rgba(59,31,79,.55) !important;border-style:solid !important;border-color:rgba(160,110,200,.45) !important;border-radius:8px !important;box-shadow:inset 0 0 22px rgba(0,0,0,.5) !important;color:#cdbfe8 !important}
 .duel .slot.yours{background:rgba(155,69,96,.45) !important;border-color:rgba(230,140,170,.55) !important}
 .slotlbl{color:var(--cream) !important}
@@ -79,3 +78,9 @@ body::before{content:"";position:fixed;inset:0;pointer-events:none;background:ra
 .seg button{background:linear-gradient(var(--br1),var(--br2)) !important;color:var(--cream) !important;box-shadow:inset 0 0 0 1px rgba(232,200,100,.22)}
 .seg button[aria-pressed="true"]{background:linear-gradient(var(--gl1),var(--gl2) 45%,var(--gl3)) !important;color:#2a1700 !important;box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 0 0 1px rgba(90,55,0,.35)}
 input[type=range]{accent-color:#dab34c}
+
+/* weather line under the Storm Cloud: a dark plaque with a gold rule */
+.wxline{background:linear-gradient(90deg,rgba(10,6,18,.92),rgba(30,18,40,.85)) !important;border-color:rgba(217,184,90,.5) !important;color:#e6dcc8}
+.wxline .rnd{color:#d9b85a !important;text-shadow:none}
+.wxline .wxn b{color:#fff}
+.wxline.glit{border-color:#f4c430 !important;box-shadow:0 0 12px rgba(244,196,48,.6)}
