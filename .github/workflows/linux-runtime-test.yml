@@ -46,16 +46,23 @@ jobs:
             sleep 25
             if kill -0 $pid 2>/dev/null; then st=RUNNING; else wait $pid; st="EXITED($?)"; fi
             xwd -root -display :99 | convert xwd:- "$OUT/$name.png" || true
+            shot=$(convert "$OUT/$name.png" -colorspace gray -format '%[fx:round(100*mean)]%% grey, %[fx:round(100*standard_deviation)]%% contrast' info: 2>/dev/null)
+            crash=$(grep -c "Renderer process crashed\|FATAL" "$OUT/$name.log")
             pkill -f "$G/spellstorm" || true; kill $pid 2>/dev/null || true; sleep 3
-            echo "| $name | $st |" >> "$GITHUB_STEP_SUMMARY"; echo "$name: $st"
+            echo "| $name | $st | crashes: $crash | screen: $shot |" >> "$GITHUB_STEP_SUMMARY"; echo "RESULT $name: $st crashes=$crash screen=$shot"
             tail -25 "$OUT/$name.log"
           }
           echo "| runtime | after 25 s |" >> "$GITHUB_STEP_SUMMARY"; echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
           try host ./spellstorm
+          try host_noshm ./spellstorm --disable-dev-shm-usage
+          printf '%s' '<h1 style="color:white;background:#246">hello</h1>' > /tmp/h.html
+          try plain_electron ./spellstorm --no-sandbox /tmp/h.html
           try scout_ldlp "$HOME/steam-runtime/run.sh" ./spellstorm
           try slr1_scout_on_soldier "$HOME/SteamLinuxRuntime_soldier/run" -- "$HOME/steam-runtime/run.sh" ./spellstorm
           try soldier "$HOME/SteamLinuxRuntime_soldier/run" -- ./spellstorm
           try sniper "$HOME/SteamLinuxRuntime_sniper/run" -- ./spellstorm
+          try sniper_noshm "$HOME/SteamLinuxRuntime_sniper/run" -- ./spellstorm --disable-dev-shm-usage
+          try slr1_noshm "$HOME/SteamLinuxRuntime_soldier/run" -- "$HOME/steam-runtime/run.sh" ./spellstorm --disable-dev-shm-usage
       - uses: actions/upload-artifact@v4
         if: always()
         with:
