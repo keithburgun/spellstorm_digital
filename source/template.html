@@ -759,10 +759,14 @@ body.pad #start{padding-bottom:64px}
 .wxline.glit{border-color:var(--bolt)}
 .wxline .rnd.st-in{animation:wxfade .35s ease-out both}
 .wxline .wxn.st-name b{display:inline-block;animation:wxfade .45s ease-out both}.wxline .wxn.st-name .wtx{visibility:hidden}
-.wxline .wxn.st-text .wtx{animation:wxtype .6s steps(28,end) both}
+.wxline .wxn.st-text:not(.hl) .wtx{animation:wxtype .8s steps(40,end) both}
+.wxline .wxn.st-text.hl .wtx{color:transparent}
+::highlight(wxtyped){color:#e3f2ec}
+.wxline.wglow{animation:wxglow 1.1s ease-in-out both}
+@keyframes wxglow{0%,100%{box-shadow:0 0 0 0 rgba(120,230,190,0)}35%,60%{box-shadow:0 0 22px 5px rgba(120,230,190,.75),inset 0 0 14px rgba(160,255,215,.35)}}
 @keyframes wxfade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
 @keyframes wxtype{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
-@media (prefers-reduced-motion:reduce){.wxline.wnew,.wxline .rnd.st-in,.wxline .wxn b,.wxline .wtx{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.wxline.wnew,.wxline.wglow,.wxline .rnd.st-in,.wxline .wxn b,.wxline .wtx{animation:none!important}}
 @media (orientation:landscape) and (min-width:720px) and (min-height:501px){
   /* rows hug their content; whatever height is left goes to the hand, whose cards grow to fill it */
   #app:not(.phone){grid-template-rows:auto auto auto auto minmax(0,1fr)!important}
@@ -1143,7 +1147,7 @@ const SFX={ctx:null,vol(){return OPT.muted?0:+(OPT.vol??0.5)},
  noise(d,g,t0=0,hp=800,lp=6000){const c=this.ctx,n=Math.max(1,c.sampleRate*d|0),buf=c.createBuffer(1,n,c.sampleRate),x=buf.getChannelData(0);for(let i=0;i<n;i++)x[i]=(sfxRand()*2-1)*Math.pow(1-i/n,2);
   const s=c.createBufferSource(),f1=c.createBiquadFilter(),f2=c.createBiquadFilter(),a=c.createGain();s.buffer=buf;f1.type='highpass';f1.frequency.value=hp;f2.type='lowpass';f2.frequency.value=lp;a.gain.value=g*this.vol();s.connect(f1).connect(f2).connect(a).connect(c.destination);s.start(c.currentTime+t0);},
  // how long each sound rings (seconds): a sound can't start again while it is still playing
- DUR:{glint:.7,tierup:1.1,woosh:.8,roar:1.2,card:.12,reveal:.3,counter:.38,hit:.16,heal:.36,shard:.3,ice:.3,ash:.36,void:.85,curse:.8,gain:.3,tick:.08,nav:.035,newbattle:.9,ult:.9,win:1.2,lose:1.2},busy:{},
+ DUR:{weather:.8,glint:.7,tierup:1.1,woosh:.8,roar:1.2,card:.12,reveal:.3,counter:.38,hit:.16,heal:.36,shard:.3,ice:.3,ash:.36,void:.85,curse:.8,gain:.3,tick:.08,nav:.035,newbattle:.9,ult:.9,win:1.2,lose:1.2},busy:{},
  seq(k,n,gap){const g=Math.max(gap,((this.DUR[k]||.25)*1000)+30);for(let i=0;i<n;i++)setTimeout(()=>this.play(k),i*g);},
  play(k){if(!this.ctx||this.vol()<=0||this.mute)return;const now=performance.now();if((this.busy[k]||0)>now)return;this.busy[k]=now+(this.DUR[k]||.25)*1000;try{switch(k){
   case 'card':this.noise(.07,.35,0,1500,7000);break;
@@ -1159,6 +1163,7 @@ const SFX={ctx:null,vol(){return OPT.muted?0:+(OPT.vol??0.5)},
   case 'gain':this.noise(.12,.16,0,2500,9000);this.tone(740,.12,'sine',.05,.04);break;
   case 'tick':this.tone(1200,.05,'square',.035);break;
   case 'nav':this.tone(1500,.03,'sine',.022);break;   // controller highlight moves
+  case 'weather':this.noise(.7,.12,0,500,2600);this.tone(587,.5,'sine',.045,.08);this.tone(880,.55,'sine',.035,.2);this.tone(1175,.45,'triangle',.018,.3);break;   // a gust and a soft chime
   case 'newbattle':this.noise(.5,.16,0,300,4000);this.tone(220,.5,'sawtooth',.045,0,440);break;
   case 'ult':this.tone(440,.35,'sawtooth',.05,0,880);this.tone(660,.35,'triangle',.05,.05,1320);break;
   case 'glint':[2637,2093,3136,2349,2794].forEach((f,i)=>this.tone(f,.28,'sine',.03,i*.07));this.noise(.5,.035,.02,6000,14000);break;
@@ -1517,12 +1522,19 @@ function cloudHTML(){
    <span class="cgrp"><button class="chip" data-a="void">VOID ${S.void.length}</button><span class="chip">ICE ${S.special.ice}</span><span class="chip">ASH ${S.special.ash}</span><span class="chip">CURSE ${S.special.curse}</span></span>
    <span class="cgrp">${top?`<button class="chip drag" data-a="dragon" title="See the top Dragon">Dragons ${S.dragons.length}</button>`:'<span class="chip">Dragons 0</span>'}</span></div>${wxLine()}`;
 }
+// The weather's rules type out one letter at a time. The text stays in the page whole (so translation and re-renders
+// don't disturb it); a highlight paints the letters typed so far, the rest are transparent.
+const WXHL=!!(window.CSS&&CSS.highlights&&window.Highlight);
+function wxType(ms){if(!WXHL)return;const h=new Highlight(),t0=performance.now(),dur=Math.max(150,(ms||800)*speed*.85);CSS.highlights.set('wxtyped',h);
+  const step=()=>{if(WST.s!=='text'){CSS.highlights.delete('wxtyped');return;}h.clear();const f=Math.min(1,(performance.now()-t0)/dur);
+    document.querySelectorAll('.wxline .wtx').forEach(sp=>{const tn=sp.firstChild;if(!tn||tn.nodeType!==3)return;const r=new Range();r.setStart(tn,0);r.setEnd(tn,Math.ceil(tn.length*f));h.add(r);});
+    requestAnimationFrame(step);};step();}
 // The weather is a line of text under the Storm Cloud (no card on the board). Tap it to see the weather card.
 function wxLine(x=''){const w=S.wcur;const shop=S.phase==='regroup'||S.phase==='gain';const last=!shop&&S.battle&&S.round===4;
   const rnd=shop||(S.phase==='battle'&&S.battle>1)?'Regroup':S.battle&&S.round&&S.phase!=='battle'?`Round ${S.round} of 4`:'Game start';
   const st=S.phase==='weather'?WST.s:'done',ago=Math.round(performance.now()-WST.t),d=` style="animation-delay:-${ago}ms"`;   // a negative delay: a re-render mid-animation carries on instead of restarting it
-  const wx=w&&st!=='round'?`<button class="wxn st-${st}" data-a="weather" title="Weather"><b${st==='name'?d:''}>${esc(WEATHER[w].n)}</b><span class="wtx"${st==='text'?d:''}>: ${esc(WEATHER_TEXT[w])}</span></button>`:'';
-  return `<div class="wxline${x}${on('wglit')?' glit':''}${st==='name'?' wnew':''}"${st==='name'?d:''}><span class="rnd${last?' last':''}${st==='round'?' st-in':''}"${st==='round'?d:''}>${rnd}${last?' <small>(Last round!)</small>':''}</span>${wx}</div>`;}
+  const wx=w&&st!=='round'?`<button class="wxn st-${st}${WXHL?' hl':''}" data-a="weather" title="Weather"><b${st==='name'?d:''}>${esc(WEATHER[w].n)}</b><span class="wtx"${st==='text'?d:''}>: ${esc(WEATHER_TEXT[w])}</span></button>`:'';
+  return `<div class="wxline${x}${on('wglit')?' glit':''}${st==='glow'?' wglow':''}"${st==='glow'?d:''}><span class="rnd${last?' last':''}${st==='round'?' st-in':''}"${st==='round'?d:''}>${rnd}${last?' <small>(Last round!)</small>':''}</span>${wx}</div>`;}
 function arenaHTML(){
   const sd=p=>{const c=S.slot[p];const el=c&&CARDS[c.id].el;let cls='';
     if(c&&on('won')&&FX.wonP===p)cls+=' won';if(c&&S.resolving===p)cls+=' resolving';
@@ -1602,7 +1614,7 @@ let CINEW=[];
 function cineWake(){const w=CINEW;CINEW=[];w.forEach(f=>f());}
 function cineSkip(){const el=document.getElementById('cine');if(el)el.remove();cineWake();}
 function cinePause(ms){if(!document.getElementById('cine'))return sleep(ms);return new Promise(r=>{let done=false;const f=()=>{if(!done){done=true;clearTimeout(t);r();}};const t=setTimeout(f,ms*speed);CINEW.push(f);});}
-function fx(t,p,x){if(t==='wstage'){WST={s:p,t:performance.now()};render();return;}if(t==='tierup'){SFX.play('tierup');return;}if(t==='glitter'){glitFlash();return;}if(t==='ultcine'||t==='dragon'){if(!(RPLAY&&RPLAY.ff))cinema(t,x);if(ONL.on&&ONL.role==='host'&&ONL.started)ONL.fxq.push({n:++ONL.fxSeq,t,p,x});return;}if(RPLAY&&RPLAY.ff&&t!=='counter')return;if(RPLAY&&RPLAY.ff)return;const n=performance.now();if(t==='counter'&&TR&&S&&!S.online){const R=TR.rp=TR.rp||{rounds:[],li:0};(R.ctr=R.ctr||[]).push([p,S.pl.length>2?nextOppOf(S,p):1-p]);}if(ONL.on&&ONL.role==='host'&&ONL.started&&(typeof p==='number'||p===undefined))ONL.fxq.push({n:++ONL.fxSeq,t,p});if(t==='counter')requestAnimationFrame(()=>requestAnimationFrame(()=>counterAnim(p)));if(t==='counter'&&S&&S.pl.length>2){FX.ctr=(FX.ctr||[]).filter(x=>x.until>n);FX.ctr.push({p,t:nextOppOf(S,p),until:n+800});setTimeout(render,820);setTimeout(render,2650);}if(t==='blastskip_old'){const sc=p;SFX.play('shard');toast(sc[0]===sc[1]?`Blast tied ${sc[0]}–${sc[1]}: both gain 1 Storm Shard`:`Blast: you ${sc[0]}, ${esc(WIZ[S.pl[1].wiz].short)} ${sc[1]}. ${sc[0]>sc[1]?'You gain':esc(WIZ[S.pl[1].wiz].short)+' gains'} 2 Storm Shards`);return;}if(t==='newbattle'){SFX.play('newbattle');newBattle(p);return;}
+function fx(t,p,x){if(t==='wstage'){WST={s:p,t:performance.now()};if(p==='name')SFX.play('weather');render();if(p==='text')wxType(x);return;}if(t==='tierup'){SFX.play('tierup');return;}if(t==='glitter'){glitFlash();return;}if(t==='ultcine'||t==='dragon'){if(!(RPLAY&&RPLAY.ff))cinema(t,x);if(ONL.on&&ONL.role==='host'&&ONL.started)ONL.fxq.push({n:++ONL.fxSeq,t,p,x});return;}if(RPLAY&&RPLAY.ff&&t!=='counter')return;if(RPLAY&&RPLAY.ff)return;const n=performance.now();if(t==='counter'&&TR&&S&&!S.online){const R=TR.rp=TR.rp||{rounds:[],li:0};(R.ctr=R.ctr||[]).push([p,S.pl.length>2?nextOppOf(S,p):1-p]);}if(ONL.on&&ONL.role==='host'&&ONL.started&&(typeof p==='number'||p===undefined))ONL.fxq.push({n:++ONL.fxSeq,t,p});if(t==='counter')requestAnimationFrame(()=>requestAnimationFrame(()=>counterAnim(p)));if(t==='counter'&&S&&S.pl.length>2){FX.ctr=(FX.ctr||[]).filter(x=>x.until>n);FX.ctr.push({p,t:nextOppOf(S,p),until:n+800});setTimeout(render,820);setTimeout(render,2650);}if(t==='blastskip_old'){const sc=p;SFX.play('shard');toast(sc[0]===sc[1]?`Blast tied ${sc[0]}–${sc[1]}: both gain 1 Storm Shard`:`Blast: you ${sc[0]}, ${esc(WIZ[S.pl[1].wiz].short)} ${sc[1]}. ${sc[0]>sc[1]?'You gain':esc(WIZ[S.pl[1].wiz].short)+' gains'} 2 Storm Shards`);return;}if(t==='newbattle'){SFX.play('newbattle');newBattle(p);return;}
   if(t==='reveal')SFX.play('reveal');if(t==='counter')SFX.play('counter');if(t==='ult')SFX.play('ult');
   if(t==='hit')FX['hit'+p]=n+450;if(t==='reveal')FX.flip=n+600;if(t==='counter'){FX.won=n+1400;FX.wonP=p;}if(t==='ult')FX['ult'+p]=n+1000;
   render();setTimeout(render,1500);}

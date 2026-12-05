@@ -419,9 +419,9 @@ class Game {
     if (beat) { this.io.fx('wstage', 'round'); await this.pause(650); }
     const w = await this.flipWeather();
     this.log(`Battle ${S.battle}, round ${r}: ${WEATHER[w].n}.`, 'head');
-    if (beat) { this.io.fx('wstage', 'name'); await this.pause(700); this.io.fx('wstage', 'text'); await this.pause(Math.min(900, 250 + WEATHER_TEXT[w].length * 7)); }
+    if (beat) { this.io.fx('wstage', 'name'); await this.pause(750); const ms = 250 + WEATHER_TEXT[w].length * 11; this.io.fx('wstage', 'text', ms); await this.pause(ms); this.io.fx('wstage', 'glow'); }
     else await this.pause(900);
-    await this.weatherFx(w); await this.pause(beat ? 450 : 300);
+    await this.weatherFx(w); await this.pause(beat ? 600 : 300);
     if (beat) this.io.fx('wstage', 'done');
     await this.playStep();
   }
