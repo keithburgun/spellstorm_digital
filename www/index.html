@@ -757,8 +757,14 @@ body.pad #start{padding-bottom:64px}
 .wxline.glit{border-color:var(--bolt)}
 @media (prefers-reduced-motion:reduce){.wxline.wnew{animation:none}}
 @media (orientation:landscape) and (min-width:720px) and (min-height:501px){
+  /* rows hug their content; whatever height is left goes to the hand, whose cards grow to fill it */
+  #app:not(.phone){grid-template-rows:auto auto auto auto minmax(0,1fr)!important}
   #app:not(.phone) .crow .card{--cw:min(10vw,17vh)}
-  #app:not(.phone) #hand .card{--cw:min(11vw,17.5vh)}
+  #app:not(.phone) #hand{container-type:size;min-height:calc(min(7.4vw,14.5vh)*1.4 + 12px)}
+  #app:not(.phone) #hand .card{--cw:min(12vw,calc((100cqh - 14px)/1.4))}
+  /* the played cards sit level with the Storm Cloud, about its card size */
+  #app:not(.phone) #arena{align-items:flex-start;justify-content:center;padding-top:calc(1.1rem + 4px)}
+  #app:not(.phone):not(:has(.ffa)) #arena{--cw:calc(min(10vw,17vh)/1.18)}
 }
 @media (orientation:portrait){
   #app:not(.phone) #arena{--cw:min(23.5vw,10.9svh)}
