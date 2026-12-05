@@ -7,7 +7,7 @@ name: Build Spellstorm
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md', 'source/**', '.gitignore', '.github/scripts/**', '.github/workflows/itch.yml']
+    paths-ignore: ['**.md', 'source/**', '.gitignore', '.github/scripts/**', '.github/workflows/itch.yml', '.github/workflows/linux-runtime-test.yml']
   workflow_dispatch:
 
 concurrency:
