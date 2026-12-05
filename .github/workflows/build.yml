@@ -212,10 +212,12 @@ jobs:
       - name: Build the Steam folder
         working-directory: desktop
         run: npx electron-builder --linux dir --x64 --publish never
+      - name: Start it with --no-sandbox (Steam's Linux runtime can't run Chromium's sandbox)
+        run: desktop/linux-wrap.sh desktop/dist/linux-unpacked
       - name: Check it has the game, the Steam marker and the Steam library
         run: |
           D=desktop/dist/linux-unpacked
-          test -x "$D/spellstorm"
+          test -x "$D/spellstorm" && test -x "$D/spellstorm.bin"
           test -f "$D/resources/app.asar.unpacked/node_modules/steamworks.js/dist/linux64/libsteam_api.so"
           npx --yes @electron/asar list "$D/resources/app.asar" | tr -d '\r' | grep -qE '^[/\\]steam\.json$'
           du -sh "$D"

@@ -19,6 +19,7 @@ jobs:
           cp www/index.html desktop/app/index.html
           echo '{"appId":5591240}' > desktop/steam.json
           cd desktop && npm ci && npx electron-builder --linux dir --x64 --publish never
+          ./linux-wrap.sh dist/linux-unpacked
       - name: Tools, and allow the runtimes' containers (unprivileged user namespaces)
         run: |
           sudo apt-get update -qq
@@ -49,21 +50,16 @@ jobs:
             xwd -root -display :99 | convert xwd:- "$OUT/$name.png" || true
             shot=$(convert "$OUT/$name.png" -colorspace gray -format '%[fx:round(100*mean)]%% grey, %[fx:round(100*standard_deviation)]%% contrast' info: 2>/dev/null)
             crash=$(grep -c "Renderer process crashed\|FATAL" "$OUT/$name.log" || true)
-            pkill -f "$G/spellstorm" || true; kill $pid 2>/dev/null || true; sleep 3
+            pkill -f "$G/spellstorm.bin" || true; kill $pid 2>/dev/null || true; sleep 3
             echo "| $name | $st | crashes: $crash | screen: $shot |" >> "$GITHUB_STEP_SUMMARY"; echo "RESULT $name: $st crashes=$crash screen=$shot"
             tail -25 "$OUT/$name.log"
           }
           echo "| runtime | after 25 s |" >> "$GITHUB_STEP_SUMMARY"; echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
           try host ./spellstorm
-          try host_noseccomp ./spellstorm --disable-seccomp-filter-sandbox
-                    printf '%s' '<h1 style="color:white;background:#246">hello</h1>' > /tmp/h.html
-          try plain_electron ./spellstorm --no-sandbox /tmp/h.html
           try scout_ldlp "$HOME/steam-runtime/run.sh" ./spellstorm
           try slr1_scout_on_soldier "$HOME/SteamLinuxRuntime_soldier/run" -- "$HOME/steam-runtime/run.sh" ./spellstorm
           try soldier "$HOME/SteamLinuxRuntime_soldier/run" -- ./spellstorm
           try sniper "$HOME/SteamLinuxRuntime_sniper/run" -- ./spellstorm
-          try sniper_noseccomp "$HOME/SteamLinuxRuntime_sniper/run" -- ./spellstorm --disable-seccomp-filter-sandbox
-          try slr1_noseccomp "$HOME/SteamLinuxRuntime_soldier/run" -- "$HOME/steam-runtime/run.sh" ./spellstorm --disable-seccomp-filter-sandbox
       - uses: actions/upload-artifact@v4
         if: always()
         with:
