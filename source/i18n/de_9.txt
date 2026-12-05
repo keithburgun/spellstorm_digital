@@ -192,3 +192,5 @@
 1700	Schick deinem Freund diesen Code. Er öffnet Spellstorm, wählt Online spielen, dann Einem Spiel beitreten, und gibt ihn ein.
 1701	Code kopiert – schick ihn deinem Freund.
 1702	Dein Spielcode ist {s}
+1703	Ungesehene Karten von {c} ({0})
+1704	Deck und Hand zusammen, sortiert. Welche davon auf der Hand sind, wird nicht gezeigt.

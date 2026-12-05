@@ -113,6 +113,13 @@ function activate(el){if(!el)return;const a=el.dataset.a;
     if(glyph!=='kb')osk(inp);return;}
   if(inp&&inp.matches('input[type=range]'))return;
   el.click();}
+// Right-click backs out, like B / Escape: closes a card preview or sheet (returning to where it came from), skips a
+// scene, leaves the setup screen. During play with nothing open it does nothing, so a stray right-click can't open the menu.
+document.addEventListener('contextmenu',e=>{
+  if(e.target&&e.target.closest&&e.target.closest('input,textarea'))return;
+  if(document.getElementById('cine')){e.preventDefault();cineSkip();return;}
+  if(oskOn()||ovOn()||shown(q('#start'))){e.preventDefault();back();}
+},true);
 function back(){
   if(oskOn()){oskClose(true);return;}
   if(ovOn()){if(typeof inLobby==='function'&&inLobby())return;const sh=q('#sheet');

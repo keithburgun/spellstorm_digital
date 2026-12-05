@@ -192,3 +192,5 @@
 1700	Envoyez ce code à votre ami. Il ouvre Spellstorm, choisit Jouer en ligne, puis Rejoindre une partie, et le saisit.
 1701	Code copié : envoyez-le à votre ami.
 1702	Votre code de partie est {s}
+1703	Cartes non vues de {c} ({0})
+1704	Sa pioche et sa main réunies, triées. On ne montre pas lesquelles sont dans sa main.

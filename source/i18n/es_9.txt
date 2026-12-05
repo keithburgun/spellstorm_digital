@@ -192,3 +192,5 @@
 1700	Envía este código a tu amigo. Abre Spellstorm, elige Jugar en línea, luego Unirse a una partida, e introdúcelo.
 1701	Código copiado: envíaselo a tu amigo.
 1702	Tu código de partida es {s}
+1703	Cartas no vistas de {c} ({0})
+1704	Su mazo y su mano juntos, ordenados. No se muestra cuáles están en su mano.

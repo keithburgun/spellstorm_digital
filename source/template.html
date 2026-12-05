@@ -1631,7 +1631,7 @@ function answer(v){const p=pending;pending=null;captureSheet(v);closeOv();render
 // ---------- overlays ----------
 // the win/loss screen, kept so Menu can bring it back after 'View board'
 let ENDOV=null;function openEnd(h){ENDOV=h;openOv(h);}
-function openOv(h){$('#sheet').classList.remove('wide');setH($('#sheet'),h);$('#ov').classList.add('show');const b=$('#sheet button');if(b)try{b.focus({preventScroll:true});}catch(e){b.focus();}$('#sheet').scrollTop=0;}   // start at the top (focusing a button low down used to scroll the title out of view)
+function openOv(h){$('#sheet').classList.remove('wide','keyon');setH($('#sheet'),h);$('#ov').classList.add('show');const b=$('#sheet button');if(b)try{b.focus({preventScroll:true});}catch(e){b.focus();}$('#sheet').scrollTop=0;}   // start at the top (focusing a button low down used to scroll the title out of view)
 let OVBACK=null;   // where closing the current sheet should return to (e.g. the Card Library)
 function closeOv(){if(OVBACK){const f=OVBACK;OVBACK=null;f();return;}$('#ov').classList.remove('show');$('#sheet')._h=null;if(LIB.open){LIB.open=false;setEdClass(OPT.ed1?1:2);}}
 // ---------- icon explanations on the zoomed card ----------
@@ -1676,12 +1676,14 @@ function openPick(){
 }
 function showPile(p,z){
   const P=S.pl[p];const who=p?WIZ[P.wiz].short+'’s':'Your';
-  if(z==='deck'&&p!==0){openOv(`<h2>${who} deck</h2><p>${P.deck.length} cards, face-down. Cards in a deck stay hidden until drawn.</p><div class="acts"><button class="btn alt" data-a="close">Close</button></div>`);return;}
-  if(z==='deck'){const EO={F:0,E:1,W:2};const sorted=P.deck.slice().sort((a,b)=>{const x=CARDS[a.id],y=CARDS[b.id];return (!!x.junk-!!y.junk)||(EO[x.el]-EO[y.el])||((x.t||0)-(y.t||0))||x.n.localeCompare(y.n);});   // your deck's contents are known; only the draw order is hidden
+  const EO={F:0,E:1,W:2},srt=l=>l.slice().sort((a,b)=>{const x=CARDS[a.id],y=CARDS[b.id];return (!!x.junk-!!y.junk)||(EO[x.el]-EO[y.el])||((x.t||0)-(y.t||0))||x.n.localeCompare(y.n);});
+  // an opponent's deck and hand are both hidden, but every card they gained was public: list them together, sorted
+  if(z==='deck'&&p!==0){const un=srt([...P.deck,...P.hand]);showList(`${WIZ[P.wiz].short}’s unseen cards (${un.length})`,un,'Their deck and hand together, sorted. Which ones are in their hand isn’t shown.');return;}
+  if(z==='deck'){const sorted=P.deck.slice().sort((a,b)=>{const x=CARDS[a.id],y=CARDS[b.id];return (!!x.junk-!!y.junk)||(EO[x.el]-EO[y.el])||((x.t||0)-(y.t||0))||x.n.localeCompare(y.n);});   // your deck's contents are known; only the draw order is hidden
     showList(`Your deck (${P.deck.length})`,sorted,'(order not shown)');return;}
   showList(`${who} discard pile`,P.discard);
 }
-function showList(t,list,note){openOv(`<h2>${esc(t)}</h2>${list.length?`<div class="grid">${list.map((c,i)=>card(c,'',`data-a="zoomc" data-u="${c.u}"`)).join('')}</div>`:'<p>Empty.</p>'}${note&&list.length?`<p class="lbl" style="text-align:center;margin-top:8px">${esc(note)}</p>`:''}<div class="acts"><button class="btn alt" data-a="close">Close</button></div>`);
+function showList(t,list,note){showList.last=[t,list,note];openOv(`<h2>${esc(t)}</h2>${list.length?`<div class="grid">${list.map((c,i)=>card(c,'',`data-a="zoomc" data-u="${c.u}"`)).join('')}</div>`:'<p>Empty.</p>'}${note&&list.length?`<p class="lbl" style="text-align:center;margin-top:8px">${esc(note)}</p>`:''}<div class="acts"><button class="btn alt" data-a="close">Close</button></div>`);
   showList.cur=list;}
 // the wizard boards' art has English text baked in; in another language, the board's rules follow as text
 function wizNote(w){if(I18N.lang==='en')return '';const W=w==='robot'?WIZ[w]:wizInfo(w,curEd());
@@ -1768,7 +1770,7 @@ document.addEventListener('click',e=>{
   if(a==='dragon'){const t=S.dragons[S.dragons.length-1];if(t)preview(t);return;}
   if(a==='void'){showList('The VOID',S.void);return;}
   if(a==='pile'){showPile(+b.dataset.p,b.dataset.z);return;}
-  if(a==='zoomc'){const c=(showList.cur||[]).find(x=>x.u==b.dataset.u);if(c){const back=showList.cur;preview(c);}return;}
+  if(a==='zoomc'){const c=(showList.cur||[]).find(x=>x.u==b.dataset.u);if(c){const L=showList.last,prev=OVBACK;preview(c);if(L)OVBACK=()=>{showList(...L);OVBACK=prev;};}return;}
   if(a==='wiz'){wizCard(S.pl[+b.dataset.p].wiz);return;}
   if(a==='log'){openOv(`<h2>Battle log</h2><ol class="log" id="logm" style="max-height:60vh"></ol><div class="acts"><button class="btn alt" data-a="close">Close</button></div>`);renderLog();return;}
   if(a==='journal'){const P=S.pl[+b.dataset.p];openOv(`<h2>${p0(b)} Journal</h2><div class="bigwiz ci-journal" style="width:min(80vw,40vh*0.652,300px)"></div><ul class="jl">${(S&&S.ed===2?JOURNAL2:JOURNAL).map((j,i)=>`<li class="${P.research[i]?'on':''}">${P.research[i]?tk('research'):''}${esc(j)}</li>`).join('')}</ul><p class="lbl" style="text-align:left">Highlighted powers activate at the start of every battle.</p><div class="acts"><button class="btn alt" data-a="close">Close</button></div>`);return;}
@@ -2506,7 +2508,7 @@ function teardown(){unseedRandom();ENDOV=null;MEDALRES=null;thinking=false;{cons
   document.querySelectorAll('.ghost,.flt').forEach(e=>e.remove());$('#toast').classList.remove('show');$('#nb').classList.remove('go');FX={};FLQ=[];LASTSNAP=[null,null];LASTW=null;LASTINIT=null;}
 function tmuteDraw(){const b=document.getElementById('tmute');if(!b)return;const m=!!OPT.muted;b.classList.toggle('on',m);b.setAttribute('aria-pressed',m);b.setAttribute('aria-label',m?'Unmute sound':'Mute sound');b.title=m?'Sound off — click to unmute':'Sound on — click to mute';
   b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" fill-opacity=".25"/>${m?'<path d="M16 9.5l5 5M21 9.5l-5 5"/>':'<path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18.2 6.5a7.5 7.5 0 0 1 0 11"/>'}</svg>`;}
-function showTitle(){tmuteDraw();setEdClass(OPT.ed1?1:2);gameId++;try{UPD.titleCheck();}catch(e){}teardown();S=null;if(ONL.on)onlLeave();{const ob=document.getElementById('onlbtn');if(ob)ob.hidden=onlInApp();}{const sv=loadSave();$('#contbtn').hidden=!sv;$('#playbtn').classList.toggle('primary',!sv);if(sv)$('#contbtn').innerHTML=`Continue match<small>${RNAME[sv.S.pl[0].wiz]} vs ${sv.S.pl.slice(1).map(P=>RNAME[P.wiz]).join(', ')}</small>`;}document.body.classList.remove('shop');$('#start').style.display='none';$('#title').style.display='flex';setTimeout(()=>{const b=[...document.querySelectorAll('#title .tbtn')].find(e=>e.id!=='updbtn'&&!e.hidden&&e.offsetParent);if(b)b.focus();},50);}
+function showTitle(){tmuteDraw();{const pb=document.getElementById('pzbar');if(pb)pb.classList.remove('show');}setEdClass(OPT.ed1?1:2);gameId++;try{UPD.titleCheck();}catch(e){}teardown();S=null;if(ONL.on)onlLeave();{const ob=document.getElementById('onlbtn');if(ob)ob.hidden=onlInApp();}{const sv=loadSave();$('#contbtn').hidden=!sv;$('#playbtn').classList.toggle('primary',!sv);if(sv)$('#contbtn').innerHTML=`Continue match<small>${RNAME[sv.S.pl[0].wiz]} vs ${sv.S.pl.slice(1).map(P=>RNAME[P.wiz]).join(', ')}</small>`;}document.body.classList.remove('shop');$('#start').style.display='none';$('#title').style.display='flex';setTimeout(()=>{const b=[...document.querySelectorAll('#title .tbtn')].find(e=>e.id!=='updbtn'&&!e.hidden&&e.offsetParent);if(b)b.focus();},50);}
 function exitGame(){try{window.close();}catch(e){}setTimeout(()=>openOv(`<h2>Thanks for playing!</h2><p>A browser tab can’t be closed by the page itself, so close this tab whenever you like. In the desktop and phone apps, Exit will quit the game.</p><div class="acts"><button class="btn" data-a="close">Back to title</button></div>`),300);}
 const APP_VERSION='__APP_VERSION__';
 function setVer(v){const e=document.getElementById('ver');if(e)e.textContent=v;}

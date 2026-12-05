@@ -192,3 +192,5 @@
 1700	Envie este código ao seu amigo. Ele abre o Spellstorm, escolhe Jogar online, depois Entrar em um jogo, e digita o código.
 1701	Código copiado: envie ao seu amigo.
 1702	Seu código de jogo é {s}
+1703	Cartas não vistas de {c} ({0})
+1704	O baralho e a mão juntos, em ordem. Não é mostrado quais estão na mão.
