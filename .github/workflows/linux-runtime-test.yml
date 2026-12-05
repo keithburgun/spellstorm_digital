@@ -36,6 +36,7 @@ jobs:
         run: |
           G="$GITHUB_WORKSPACE/desktop/dist/linux-unpacked"
           OUT="$GITHUB_WORKSPACE/results"; mkdir -p "$OUT"
+          echo 5591240 > "$G/steam_appid.txt"   # no Steam client here: stop the game handing itself to Steam and quitting
           Xvfb :99 -screen 0 1280x720x24 & sleep 2
           export DISPLAY=:99 ELECTRON_ENABLE_LOGGING=1
           try() {
