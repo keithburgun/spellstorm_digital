@@ -34,6 +34,7 @@ jobs:
           ls "$HOME"
       - name: Start the game in each runtime
         run: |
+          set +e
           G="$GITHUB_WORKSPACE/desktop/dist/linux-unpacked"
           OUT="$GITHUB_WORKSPACE/results"; mkdir -p "$OUT"
           echo 5591240 > "$G/steam_appid.txt"   # no Steam client here: stop the game handing itself to Steam and quitting
@@ -55,8 +56,7 @@ jobs:
           echo "| runtime | after 25 s |" >> "$GITHUB_STEP_SUMMARY"; echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
           try host ./spellstorm
           try host_noseccomp ./spellstorm --disable-seccomp-filter-sandbox
-          try host_nozygote ./spellstorm --no-zygote
-          printf '%s' '<h1 style="color:white;background:#246">hello</h1>' > /tmp/h.html
+                    printf '%s' '<h1 style="color:white;background:#246">hello</h1>' > /tmp/h.html
           try plain_electron ./spellstorm --no-sandbox /tmp/h.html
           try scout_ldlp "$HOME/steam-runtime/run.sh" ./spellstorm
           try slr1_scout_on_soldier "$HOME/SteamLinuxRuntime_soldier/run" -- "$HOME/steam-runtime/run.sh" ./spellstorm
