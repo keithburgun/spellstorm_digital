@@ -824,7 +824,7 @@ const IMG = /*IMGS*/;
 const IMG_I18N = /*IMGS_I18N*/{};   // {base:{img,lay,icons}, fonts:{lang:woff2}}: card art without its English text, for drawing other languages (build.py)
 /*CARDART*/
 const MANUAL = /*MANUAL*/;   // the printed rulebook, one WebP per page (source/manual.json, made by tools/manual.py)
-(function(){let c='';for(const k in IMG)c+=k.endsWith('_2e')?`body.ed2 .ci-${k.slice(0,-3)}{background-image:url(${IMG[k]})}`:`.ci-${k}{background-image:url(${IMG[k]})}`;const s=document.createElement('style');s.textContent=c;document.head.appendChild(s);})();
+(function(){let c='';for(const k in IMG)c+=k.endsWith('_2e')?`body.ed2 .ci-${k.slice(0,-3)}{background-image:url(${IMG[k]})}`:`.ci-${k}{background-image:url(${IMG[k]})}`;const s=document.createElement('style');s.textContent=c;const st=document.querySelectorAll('style');(st.length?st[st.length-1]:document.head.lastChild).after(s);})();   // after every other style sheet, wherever a host put them (claude.ai wraps the page, moving them into its body)
 const $=s=>document.querySelector(s);
 const ROM=['','I','II','III','IV'];
 const ELC={F:'var(--fire)',W:'var(--water)',E:'var(--earth)'};
