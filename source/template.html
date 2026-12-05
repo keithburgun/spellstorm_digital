@@ -59,7 +59,7 @@ h1,h2,.disp{font-family:'Corporata','Arial Rounded MT Bold','Trebuchet MS',sans-
 .card{width:var(--cw);aspect-ratio:750/1050;border-radius:calc(var(--cw)*.025);background:#2b2248 center/cover no-repeat;border:0;padding:0;
   box-shadow:var(--shadow);cursor:pointer;flex:none;position:relative;transition:transform .15s}
 .card.back{border:1px solid rgba(255,255,255,.25)}
-.card.can{outline:3px solid var(--bolt);outline-offset:2px}
+.card.can{outline:3px solid var(--bolt);outline-offset:2px;animation:canin .25s ease-out both;animation-delay:var(--cana,0ms)}@keyframes canin{from{outline-color:transparent}}
 .card.dead{filter:grayscale(.7) brightness(.75)}
 .card.mini{--cw:calc(var(--w,1)*1px)}
 .wcard{height:calc(var(--cw)*1.4);aspect-ratio:1050/750;border-radius:calc(var(--cw)*.055);background:#1f4a4c center/cover;border:0;box-shadow:var(--shadow);cursor:pointer;padding:0;flex:none}
@@ -757,7 +757,12 @@ body.pad #start{padding-bottom:64px}
 .wxline .wxn:focus-visible{outline:2px solid var(--bolt);outline-offset:3px;border-radius:3px}
 .wxline.wnew{animation:wxnew 1s ease-out}@keyframes wxnew{0%{box-shadow:0 0 0 0 rgba(244,196,48,.9)}100%{box-shadow:0 0 0 14px rgba(244,196,48,0)}}
 .wxline.glit{border-color:var(--bolt)}
-@media (prefers-reduced-motion:reduce){.wxline.wnew{animation:none}}
+.wxline .rnd.st-in{animation:wxfade .35s ease-out both}
+.wxline .wxn.st-name b{display:inline-block;animation:wxfade .45s ease-out both}.wxline .wxn.st-name .wtx{visibility:hidden}
+.wxline .wxn.st-text .wtx{animation:wxtype .6s steps(28,end) both}
+@keyframes wxfade{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+@keyframes wxtype{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@media (prefers-reduced-motion:reduce){.wxline.wnew,.wxline .rnd.st-in,.wxline .wxn b,.wxline .wtx{animation:none!important}}
 @media (orientation:landscape) and (min-width:720px) and (min-height:501px){
   /* rows hug their content; whatever height is left goes to the hand, whose cards grow to fill it */
   #app:not(.phone){grid-template-rows:auto auto auto auto minmax(0,1fr)!important}
@@ -889,7 +894,7 @@ function hearts(P,cls=''){
 /* ---------- animation helpers ---------- */
 const RM=()=>OPT.motion==='reduced';
 let LASTV=[{},{}];
-let FLQ=[],LASTSNAP=[null,null],LASTW=null,LASTBT=null,BRES=0;
+let FLQ=[],LASTSNAP=[null,null],LASTW=null,LASTBT=null,BRES=0,WST={s:'done',t:0},FLYEND=0,CANT=0,CANREQ=null;
 let LASTSP=null,LASTJ=null,LASTVOID=null;
 function junkCounts(){return S.pl.map(P=>{const o={ice:0,ash:0,curse:0};for(const c of [...P.hand,...P.deck,...P.discard])if(o[c.id]!==undefined)o[c.id]++;return o;});}
 function trackBumps(){const n=performance.now();if(S&&S.void){const v=S.void.length;if(LASTVOID!=null&&v>LASTVOID)SFX.seq('void',Math.min(3,v-LASTVOID),220);LASTVOID=v;}if(S&&S.special){const sp=S.special,J=junkCounts();
@@ -901,7 +906,7 @@ function trackBumps(){const n=performance.now();if(S&&S.void){const v=S.void.len
   {const ov=LASTV[p];if(ov&&ov.hp!==undefined){if(v.hp<ov.hp)SFX.seq('hit',Math.min(8,ov.hp-v.hp),110);if(v.shards>ov.shards&&!S.blast)SFX.seq('shard',Math.min(8,v.shards-ov.shards),170);}}LASTV[p]=v;
   const sn=snapP(S,p);if(LASTSNAP[p]&&!S.blast&&!S.potion){for(const d of deltaList(LASTSNAP[p],sn,{float:1})){FLQ.push({p,k:d.k,t:d.t});if(d.k==='heal')SFX.play('heal');}}LASTSNAP[p]=sn;}
   if(S.blast){const k=S.blast.ts[0]+S.blast.ts[1];if(k!==LASTBT){if(LASTBT!==null)SFX.play('tick');LASTBT=k;}if(S.blast.stage==='result'&&!BRES){BRES=1;SFX.seq('shard',S.blast.winner>=0?2:1,170);}}else{LASTBT=null;BRES=0;}
-  if(S.wcur&&S.wcur!==LASTW){FX.wflip=n+1500;setTimeout(render,1550);}LASTW=S.wcur;
+  LASTW=S.wcur;
   if(LASTINIT!==null&&S.init!==LASTINIT){FX.initOut=n+500;FX.initOutP=LASTINIT;FX.initIn=n+900;FX.initInP=S.init;setTimeout(render,520);setTimeout(render,920);}LASTINIT=S.init;}
 let LASTINIT=null;
 const FLANCHOR={dmg:'hp',heal:'hp',mana:'mana',power:'power',shard:'shards',doom:'doom',energy:'energy',init:'init'};
@@ -999,7 +1004,7 @@ function mvLayer(){let L=document.getElementById('mv');if(!L){L=document.createE
 const rectOf=el=>el?el.getBoundingClientRect():null;
 const smallAt=(r,w)=>r?{left:r.left+r.width/2-w*.3,top:r.top+r.height/2-w*.42,width:w*.6,height:w*.84}:null;
 function flyCard(id,a,b,o={}){try{return flyCard0(id,a,b,o);}catch(e){animErr('flight',e);return 0;}}
-function flyCard0(id,a,b,o={}){if(!a||!b||!id)return 0;ANIMSTAT.flights++;const sp=Math.max(speed,.35),dur=(o.dur||520)*sp,delay=o.delay||0;
+function flyCard0(id,a,b,o={}){if(!a||!b||!id)return 0;ANIMSTAT.flights++;const sp=Math.max(speed,.35),dur=(o.dur||520)*sp,delay=o.delay||0;FLYEND=Math.max(FLYEND,performance.now()+delay+dur);
   const g=document.createElement('div');g.className=`card ci-${id} mvcard`;Object.assign(g.style,{left:a.left+'px',top:a.top+'px',width:a.width+'px',height:a.height+'px'});mvLayer().appendChild(g);
   const dx=b.left-a.left,dy=b.top-a.top,sx=b.width/Math.max(1,a.width),sy=b.height/Math.max(1,a.height),kf=[{transform:'translate(0,0) scale(1,1)',opacity:o.o0??1}];
   if(o.lift)kf.push({transform:`translate(${dx*.5}px,${dy*.5-Math.min(60,Math.abs(dy)*.15+18)}px) scale(${(1+sx)/2*1.08},${(1+sy)/2*1.08})`,opacity:1,offset:.5});
@@ -1514,8 +1519,10 @@ function cloudHTML(){
 }
 // The weather is a line of text under the Storm Cloud (no card on the board). Tap it to see the weather card.
 function wxLine(x=''){const w=S.wcur;const shop=S.phase==='regroup'||S.phase==='gain';const last=!shop&&S.battle&&S.round===4;
-  const rnd=shop?'Regroup':S.battle?`Round ${S.round} of 4`:'Game start';
-  return `<div class="wxline${x}${on('wflip')?' wnew':''}${on('wglit')?' glit':''}"><span class="rnd${last?' last':''}">${rnd}${last?' <small>(Last round!)</small>':''}</span>${w?`<button class="wxn" data-a="weather" title="Weather"><b>${esc(WEATHER[w].n)}</b>: ${esc(WEATHER_TEXT[w])}</button>`:''}</div>`;}
+  const rnd=shop||(S.phase==='battle'&&S.battle>1)?'Regroup':S.battle&&S.round&&S.phase!=='battle'?`Round ${S.round} of 4`:'Game start';
+  const st=S.phase==='weather'?WST.s:'done',ago=Math.round(performance.now()-WST.t),d=` style="animation-delay:-${ago}ms"`;   // a negative delay: a re-render mid-animation carries on instead of restarting it
+  const wx=w&&st!=='round'?`<button class="wxn st-${st}" data-a="weather" title="Weather"><b${st==='name'?d:''}>${esc(WEATHER[w].n)}</b><span class="wtx"${st==='text'?d:''}>: ${esc(WEATHER_TEXT[w])}</span></button>`:'';
+  return `<div class="wxline${x}${on('wglit')?' glit':''}${st==='name'?' wnew':''}"${st==='name'?d:''}><span class="rnd${last?' last':''}${st==='round'?' st-in':''}"${st==='round'?d:''}>${rnd}${last?' <small>(Last round!)</small>':''}</span>${wx}</div>`;}
 function arenaHTML(){
   const sd=p=>{const c=S.slot[p];const el=c&&CARDS[c.id].el;let cls='';
     if(c&&on('won')&&FX.wonP===p)cls+=' won';if(c&&S.resolving===p)cls+=' resolving';
@@ -1532,8 +1539,11 @@ function glitOn(){return !!(S&&S.wcur==='glitter');}
 function glitFlash(snd){FX.wglit=performance.now()+1300;const w=document.querySelector('.wxline');if(w){w.classList.remove('glit');void w.offsetWidth;w.classList.add('glit');}if(snd!==false)SFX.play('glint');}
 function glitNote(c){return glitOn()&&CARDS[c.id].el==='E'&&S.pl[0].hand.includes(c)?`<div class="glitnote"><i class="wcard ci-w_glitter"></i><span><b>Glittering Dust is out.</b> Earth cards do nothing this round except heal 2.</span></div>`:'';}
 function handHTML(){
-  const pl=pending&&pending.req.k==='play';
-  const lk=tutLock();return S.pl[0].hand.map(c=>{const d=CARDS[c.id];return card(c,(d.junk?'dead':(pl&&(!lk||c.id===lk)?'can':''))+(glitOn()&&d.el==='E'?' glitd':''),`data-a="hand" data-u="${c.u}"`);}).join('')||'<div class="lbl" style="align-self:center">Your hand is empty</div>';
+  let pl=pending&&pending.req.k==='play';
+  if(pl){const now=performance.now();if(CANREQ!==pending.req){CANREQ=pending.req;CANT=Math.max(now,FLYEND);if(CANT>now)setTimeout(render,CANT-now+20);}   // the outlines wait for flying cards to land
+    if(now<CANT)pl=false;}
+  const ago=Math.round(performance.now()-CANT);
+  const lk=tutLock();return S.pl[0].hand.map(c=>{const d=CARDS[c.id];const can=pl&&(!lk||c.id===lk)&&!d.junk;return card(c,(d.junk?'dead':(can?'can':''))+(glitOn()&&d.el==='E'?' glitd':''),`data-a="hand" data-u="${c.u}"${can?` style="--cana:-${ago}ms"`:''}`);}).join('')||'<div class="lbl" style="align-self:center">Your hand is empty</div>';
 }
 function promptHTML(){
   const el=$('#prompt');el.classList.toggle('ask',!!pending);el.classList.toggle('waiting',!pending);
@@ -1592,7 +1602,7 @@ let CINEW=[];
 function cineWake(){const w=CINEW;CINEW=[];w.forEach(f=>f());}
 function cineSkip(){const el=document.getElementById('cine');if(el)el.remove();cineWake();}
 function cinePause(ms){if(!document.getElementById('cine'))return sleep(ms);return new Promise(r=>{let done=false;const f=()=>{if(!done){done=true;clearTimeout(t);r();}};const t=setTimeout(f,ms*speed);CINEW.push(f);});}
-function fx(t,p,x){if(t==='tierup'){SFX.play('tierup');return;}if(t==='glitter'){glitFlash();return;}if(t==='ultcine'||t==='dragon'){if(!(RPLAY&&RPLAY.ff))cinema(t,x);if(ONL.on&&ONL.role==='host'&&ONL.started)ONL.fxq.push({n:++ONL.fxSeq,t,p,x});return;}if(RPLAY&&RPLAY.ff&&t!=='counter')return;if(RPLAY&&RPLAY.ff)return;const n=performance.now();if(t==='counter'&&TR&&S&&!S.online){const R=TR.rp=TR.rp||{rounds:[],li:0};(R.ctr=R.ctr||[]).push([p,S.pl.length>2?nextOppOf(S,p):1-p]);}if(ONL.on&&ONL.role==='host'&&ONL.started&&(typeof p==='number'||p===undefined))ONL.fxq.push({n:++ONL.fxSeq,t,p});if(t==='counter')requestAnimationFrame(()=>requestAnimationFrame(()=>counterAnim(p)));if(t==='counter'&&S&&S.pl.length>2){FX.ctr=(FX.ctr||[]).filter(x=>x.until>n);FX.ctr.push({p,t:nextOppOf(S,p),until:n+800});setTimeout(render,820);setTimeout(render,2650);}if(t==='blastskip_old'){const sc=p;SFX.play('shard');toast(sc[0]===sc[1]?`Blast tied ${sc[0]}–${sc[1]}: both gain 1 Storm Shard`:`Blast: you ${sc[0]}, ${esc(WIZ[S.pl[1].wiz].short)} ${sc[1]}. ${sc[0]>sc[1]?'You gain':esc(WIZ[S.pl[1].wiz].short)+' gains'} 2 Storm Shards`);return;}if(t==='newbattle'){SFX.play('newbattle');newBattle(p);return;}
+function fx(t,p,x){if(t==='wstage'){WST={s:p,t:performance.now()};render();return;}if(t==='tierup'){SFX.play('tierup');return;}if(t==='glitter'){glitFlash();return;}if(t==='ultcine'||t==='dragon'){if(!(RPLAY&&RPLAY.ff))cinema(t,x);if(ONL.on&&ONL.role==='host'&&ONL.started)ONL.fxq.push({n:++ONL.fxSeq,t,p,x});return;}if(RPLAY&&RPLAY.ff&&t!=='counter')return;if(RPLAY&&RPLAY.ff)return;const n=performance.now();if(t==='counter'&&TR&&S&&!S.online){const R=TR.rp=TR.rp||{rounds:[],li:0};(R.ctr=R.ctr||[]).push([p,S.pl.length>2?nextOppOf(S,p):1-p]);}if(ONL.on&&ONL.role==='host'&&ONL.started&&(typeof p==='number'||p===undefined))ONL.fxq.push({n:++ONL.fxSeq,t,p});if(t==='counter')requestAnimationFrame(()=>requestAnimationFrame(()=>counterAnim(p)));if(t==='counter'&&S&&S.pl.length>2){FX.ctr=(FX.ctr||[]).filter(x=>x.until>n);FX.ctr.push({p,t:nextOppOf(S,p),until:n+800});setTimeout(render,820);setTimeout(render,2650);}if(t==='blastskip_old'){const sc=p;SFX.play('shard');toast(sc[0]===sc[1]?`Blast tied ${sc[0]}–${sc[1]}: both gain 1 Storm Shard`:`Blast: you ${sc[0]}, ${esc(WIZ[S.pl[1].wiz].short)} ${sc[1]}. ${sc[0]>sc[1]?'You gain':esc(WIZ[S.pl[1].wiz].short)+' gains'} 2 Storm Shards`);return;}if(t==='newbattle'){SFX.play('newbattle');newBattle(p);return;}
   if(t==='reveal')SFX.play('reveal');if(t==='counter')SFX.play('counter');if(t==='ult')SFX.play('ult');
   if(t==='hit')FX['hit'+p]=n+450;if(t==='reveal')FX.flip=n+600;if(t==='counter'){FX.won=n+1400;FX.wonP=p;}if(t==='ult')FX['ult'+p]=n+1000;
   render();setTimeout(render,1500);}

@@ -414,9 +414,15 @@ class Game {
     const S = this.S; S.round = r; S.rev = S.pl.map(() => null); S.slot = S.pl.map(() => null); S.revealed = false; S.phase = 'weather';
     if (S.cheater) for (const p of S.pl.keys()) if (p !== 0 && !S.pl[p].out) {          // Cheater difficulty: a free health and a free card every round
       const P = S.pl[p]; P.hp = Math.min(P.max, P.hp + 1); this.log(`${WIZ[P.wiz].short}: Got +1 health and drew +1 card from cheating.`, 'big'); await this.draw(p, 1); }
+    // the weather's beat: the round number, a pause, the weather's name, a pause, its rules typing out, its effect, a pause, play
+    const beat = !this.io.sim && this.io.fx;
+    if (beat) { this.io.fx('wstage', 'round'); await this.pause(650); }
     const w = await this.flipWeather();
-    this.log(`Battle ${S.battle}, round ${r}: ${WEATHER[w].n}.`, 'head'); await this.pause(900);
-    await this.weatherFx(w); await this.pause(300);
+    this.log(`Battle ${S.battle}, round ${r}: ${WEATHER[w].n}.`, 'head');
+    if (beat) { this.io.fx('wstage', 'name'); await this.pause(700); this.io.fx('wstage', 'text'); await this.pause(Math.min(900, 250 + WEATHER_TEXT[w].length * 7)); }
+    else await this.pause(900);
+    await this.weatherFx(w); await this.pause(beat ? 450 : 300);
+    if (beat) this.io.fx('wstage', 'done');
     await this.playStep();
   }
   async playStep() {
