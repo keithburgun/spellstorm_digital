@@ -315,7 +315,7 @@ body.shop #app.phone{background:radial-gradient(120% 70% at 30% 0%,var(--shop2),
 #nb{position:fixed;inset:0;z-index:38;pointer-events:none;display:none;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
 #nb.go{display:flex;animation:nbbg var(--d,1.6s) ease both}
 @keyframes nbbg{0%{background:rgba(6,3,16,0)}14%,82%{background:rgba(6,3,16,.64)}100%{background:rgba(6,3,16,0)}}
-.nbt{font-family:'Corporata',sans-serif;font-weight:700;font-size:clamp(3rem,13vw,8rem);line-height:1;color:#fff;-webkit-text-stroke:3px #2a1650;paint-order:stroke fill;
+.nbt{font-family:'Corporata',sans-serif;font-weight:700;font-size:clamp(3rem,13vw,8rem);line-height:1;color:#fff;
   text-shadow:0 7px 0 #2a1650,0 0 34px #f4cf3a;white-space:nowrap}
 .nbs{font-family:'Corporata',sans-serif;font-weight:700;font-size:clamp(1.1rem,3.5vw,1.8rem);color:#f4cf3a;text-shadow:0 2px 0 #2a1650;margin-top:6px}
 #nb.go .nbt{animation:swoop var(--d,1.6s) cubic-bezier(.2,.8,.2,1) both}
@@ -326,7 +326,7 @@ body.shop #app.phone{background:radial-gradient(120% 70% at 30% 0%,var(--shop2),
 #blast.show{display:flex}
 body.ceremony #prompt.ask{position:relative;z-index:36}
 .bpanel{--bw:min(13vw,74px);background:var(--panel);border:2px solid #f4cf3a;border-radius:20px;padding:12px 16px;width:min(96vw,760px);max-height:100%;overflow:auto;text-align:center;box-shadow:0 0 44px rgba(244,207,58,.35)}
-.btitle{font-size:clamp(1.9rem,7vw,3.1rem)!important;margin:0 0 8px!important;color:#e7a91d;letter-spacing:.05em;-webkit-text-stroke:1px #6a3f00}
+.btitle{font-size:clamp(1.9rem,7vw,3.1rem)!important;margin:0 0 8px!important;color:#e7a91d;letter-spacing:.05em}
 .bside{padding:8px;border-radius:14px;border:1px solid var(--line);transition:box-shadow .2s}
 .bside.turn{box-shadow:0 0 0 2px var(--accent),0 0 18px color-mix(in srgb,var(--accent) 50%,transparent)}
 .bside.won{box-shadow:0 0 0 3px #f4cf3a,0 0 26px #f4cf3a}
@@ -672,7 +672,7 @@ body.rm *{animation:none!important;transition:none!important}
 .stats .stat.smana,.stats .stat.spow{gap:5px}
 .sico{position:relative;display:inline-grid;place-items:center;flex:none}
 .sico .tk{width:24px!important;height:24px!important;display:block}
-.sico .cost{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:.72rem;font-weight:700;line-height:1;text-shadow:0 0 2px #000,0 0 3px #000,0 1px 2px #000}
+.sico .cost{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:.72rem;font-weight:700;line-height:1;text-shadow:0 1px 3px rgba(0,0,0,.85)}
 .stats .num{font-family:'Corporata',sans-serif;font-size:1.25rem;font-weight:700;line-height:1}
 .stats .pn{font-family:'Corporata',sans-serif;font-size:.8rem;font-weight:400;color:var(--muted);margin-left:-3px}
 .tierb{display:inline-block;width:22px;height:22px;background-size:contain;background-repeat:no-repeat;background-position:center;flex:none}
