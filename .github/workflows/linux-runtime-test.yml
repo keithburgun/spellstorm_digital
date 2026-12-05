@@ -1,0 +1,62 @@
+# Checks that the Steam Linux build starts inside each Steam Linux Runtime (run by hand).
+# For each runtime it starts the game on a virtual screen, waits 25 s, records whether it is still running,
+# takes a screenshot, and keeps the log. Results are in the "linux-runtime-results" artifact and the job summary.
+name: Linux runtime test
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the Steam Linux folder (same as the release)
+        run: |
+          mkdir -p desktop/app
+          cp www/index.html desktop/app/index.html
+          echo '{"appId":5591240}' > desktop/steam.json
+          cd desktop && npm ci && npx electron-builder --linux dir --x64 --publish never
+      - name: Tools, and allow the runtimes' containers (unprivileged user namespaces)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb x11-apps imagemagick libgl1-mesa-dri >/dev/null
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+      - name: Download the runtimes
+        run: |
+          cd "$HOME"
+          R=https://repo.steampowered.com
+          curl -sSfL $R/steamrt-images-sniper/snapshots/latest-container-runtime-public-beta/SteamLinuxRuntime_sniper.tar.xz | tar xJ
+          curl -sSfL $R/steamrt-images-soldier/snapshots/latest-container-runtime-public-beta/SteamLinuxRuntime_soldier.tar.xz | tar xJ
+          curl -sSfL $R/steamrt-images-scout/snapshots/latest-steam-client-general-availability/steam-runtime.tar.xz | tar xJ
+          ls "$HOME"
+      - name: Start the game in each runtime
+        run: |
+          G="$GITHUB_WORKSPACE/desktop/dist/linux-unpacked"
+          OUT="$GITHUB_WORKSPACE/results"; mkdir -p "$OUT"
+          Xvfb :99 -screen 0 1280x720x24 & sleep 2
+          export DISPLAY=:99 ELECTRON_ENABLE_LOGGING=1
+          try() {
+            name=$1; shift
+            cd "$G"
+            "$@" > "$OUT/$name.log" 2>&1 & pid=$!
+            sleep 25
+            if kill -0 $pid 2>/dev/null; then st=RUNNING; else wait $pid; st="EXITED($?)"; fi
+            xwd -root -display :99 | convert xwd:- "$OUT/$name.png" || true
+            pkill -f "$G/spellstorm" || true; kill $pid 2>/dev/null || true; sleep 3
+            echo "| $name | $st |" >> "$GITHUB_STEP_SUMMARY"; echo "$name: $st"
+            tail -25 "$OUT/$name.log"
+          }
+          echo "| runtime | after 25 s |" >> "$GITHUB_STEP_SUMMARY"; echo "|---|---|" >> "$GITHUB_STEP_SUMMARY"
+          try host ./spellstorm
+          try scout_ldlp "$HOME/steam-runtime/run.sh" ./spellstorm
+          try slr1_scout_on_soldier "$HOME/SteamLinuxRuntime_soldier/run" -- "$HOME/steam-runtime/run.sh" ./spellstorm
+          try soldier "$HOME/SteamLinuxRuntime_soldier/run" -- ./spellstorm
+          try sniper "$HOME/SteamLinuxRuntime_sniper/run" -- ./spellstorm
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: linux-runtime-results
+          path: results
