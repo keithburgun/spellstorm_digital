@@ -194,3 +194,6 @@
 1702	Tu código de partida es {s}
 1703	Cartas no vistas de {c} ({0})
 1704	Su mazo y su mano juntos, ordenados. No se muestra cuáles están en su mano.
+1705	Clima actual
+1706	{0} cartas, ordenadas — no en el orden en que saldrán.
+1707	Ordenadas — no en el orden en que saldrán.

@@ -194,3 +194,6 @@
 1702	Votre code de partie est {s}
 1703	Cartes non vues de {c} ({0})
 1704	Sa pioche et sa main réunies, triées. On ne montre pas lesquelles sont dans sa main.
+1705	Météo actuelle
+1706	{0} cartes, triées — pas dans l’ordre où elles sortiront.
+1707	Triées — pas dans l’ordre où elles sortiront.

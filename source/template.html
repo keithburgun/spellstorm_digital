@@ -1521,7 +1521,7 @@ function cloudHTML(){
   const row=S.cloud.map((c,i)=>{if(!c)return '<div class="slot">empty</div>';let cls=g?(g.slots.includes(i)?'elig':'inel'):'';return card(c,cls,`data-a="cloud" data-i="${i}"`);}).join('');
   const top=S.dragons[S.dragons.length-1];
   return `<div class="lbl">Storm Cloud</div><div class="crow">${row}</div><div class="cfoot">
-   <span class="cgrp"><span class="chip" title="Spellstorm Deck">Deck ${S.sdeck.length}</span></span>
+   <span class="cgrp"><button class="chip" data-a="sdeckv" title="Spellstorm Deck">Deck ${S.sdeck.length}</button></span>
    <span class="cgrp"><button class="chip" data-a="void">VOID ${S.void.length}</button><span class="chip">ICE ${S.special.ice}</span><span class="chip">ASH ${S.special.ash}</span><span class="chip">CURSE ${S.special.curse}</span></span>
    <span class="cgrp">${top?`<button class="chip drag" data-a="dragon" title="See the top Dragon">Dragons ${S.dragons.length}</button>`:'<span class="chip">Dragons 0</span>'}</span></div>${wxLine()}`;
 }
@@ -1708,7 +1708,17 @@ function showPile(p,z){
     showList(`Your deck (${P.deck.length})`,sorted,'(order not shown)');return;}
   showList(`${who} discard pile`,P.discard);
 }
-function showList(t,list,note){showList.last=[t,list,note];openOv(`<h2>${esc(t)}</h2>${list.length?`<div class="grid">${list.map((c,i)=>card(c,'',`data-a="zoomc" data-u="${c.u}"`)).join('')}</div>`:'<p>Empty.</p>'}${note&&list.length?`<p class="lbl" style="text-align:center;margin-top:8px">${esc(note)}</p>`:''}<div class="acts"><button class="btn alt" data-a="close">Close</button></div>`);
+const cardSort=l=>{const EO={F:0,E:1,W:2};return l.slice().sort((a,b)=>{const x=CARDS[a.id],y=CARDS[b.id];return (!!x.junk-!!y.junk)||(EO[x.el]-EO[y.el])||((x.t||0)-(y.t||0))||x.n.localeCompare(y.n);});};
+// The weather sheet: the current weather, the Weather Deck (sorted, in its calm/standard sections while they last) and the discard
+function wxSheet(){const W=S.wcur,d=S.wdeck,top=[];let i=d.length-1;if(!S.wmix)while(i>=0&&WEATHER[d[i]].calm){top.push(d[i]);i--;}const rest=d.slice(0,i+1);
+  const disc=[...S.wdisc,...S.wused.filter(k=>k!==W)],byName=l=>l.slice().sort((a,b)=>WEATHER[a].n.localeCompare(WEATHER[b].n));
+  const wb=k=>`<div class="libi"><button class="wcard ci-w_${k}" data-a="wxz" data-id="${k}" aria-label="${esc(WEATHER[k].n)}"></button><small>${esc(WEATHER[k].n)}</small></div>`;
+  const grid=l=>l.length?`<div class="libgrid wide">${byName(l).map(wb).join('')}</div>`:'<p class="lbl">Empty.</p>';
+  openOv(`${W?`<h3>Current weather</h3><div class="bigw ci-w_${W}" style="width:min(80vw,40vh*1.4,420px)" role="img" aria-label="${esc(WEATHER[W].n)}"></div><p style="text-align:center"><b>${esc(WEATHER[W].n)}</b>: ${esc(WEATHER_TEXT[W])}</p>`:''}
+  <h3><span>Weather deck</span> <span class="lbl">${d.length}</span></h3><p class="lbl" style="text-align:left">Sorted — not in the order they’ll come up.</p>
+  ${!S.wmix&&d.length?`${top.length?`<h4>Calm Before the Storm (first battles)</h4>${grid(top)}`:''}${rest.length?`<h4>Standard Weather</h4>${grid(rest)}`:''}`:grid(d)}
+  <h3>Discard ${disc.length}</h3>${grid(disc)}<div class="acts"><button class="btn alt" data-a="close">Close</button></div>`);$('#sheet').classList.add('wide');}
+function showList(t,list,note){showList.last=[t,list,note];openOv(`<h2>${esc(t)}</h2>${note&&list.length?`<p class="lbl" style="text-align:center;margin:-4px 0 10px">${esc(note)}</p>`:''}${list.length?`<div class="grid">${list.map((c,i)=>card(c,'',`data-a="zoomc" data-u="${c.u}"`)).join('')}</div>`:'<p>Empty.</p>'}<div class="acts"><button class="btn alt" data-a="close">Close</button></div>`);
   showList.cur=list;}
 // the wizard boards' art has English text baked in; in another language, the board's rules follow as text
 function wizNote(w){if(I18N.lang==='en')return '';const W=w==='robot'?WIZ[w]:wizInfo(w,curEd());
@@ -1791,7 +1801,8 @@ document.addEventListener('click',e=>{
     preview(c,g?`<button class="btn" data-a="take" data-i="${i}">${esc(pending.req.verb||'Gain')} ${esc(CARDS[c.id].n)}</button>`:(pending&&pending.req.k==='gain'?'':''));return;}
   if(a==='take'){if(pending&&pending.req.k==='gain')answer(+b.dataset.i);return;}
   if(a==='slot'){preview(S.slot[+b.dataset.p]);return;}
-  if(a==='weather'){openOv(`<div class="bigw ci-w_${S.wcur}" role="img" aria-label="${esc(WEATHER[S.wcur].n)}"></div><p style="text-align:center">${esc(WEATHER_TEXT[S.wcur])}</p><div class="acts"><button class="btn alt" data-a="close">Close</button></div>`);return;}
+  if(a==='weather'){wxSheet();return;}if(a==='wxz'){const k=b.dataset.id;openOv(`<div class="bigw ci-w_${k}" role="img" aria-label="${esc(WEATHER[k].n)}"></div><p style="text-align:center"><b>${esc(WEATHER[k].n)}</b>: ${esc(WEATHER_TEXT[k])}</p><div class="acts"><button class="btn alt" data-a="close">Close</button></div>`);OVBACK=wxSheet;return;}
+  if(a==='sdeckv'){showList('Spellstorm Deck',cardSort(S.sdeck),`${S.sdeck.length} cards, sorted — not in the order they’ll come up.`);return;}
   if(a==='dragon'){const t=S.dragons[S.dragons.length-1];if(t)preview(t);return;}
   if(a==='void'){showList('The VOID',S.void);return;}
   if(a==='pile'){showPile(+b.dataset.p,b.dataset.z);return;}

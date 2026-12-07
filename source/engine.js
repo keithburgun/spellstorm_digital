@@ -396,7 +396,7 @@ class Game {
     return P.hand.some(c => !CARDS[c.id].junk);
   }
   async flipWeather() {
-    const S = this.S; if (!S.wdeck.length) { S.wdeck = shuffle(S.wdisc.splice(0)); }
+    const S = this.S; if (!S.wdeck.length) { S.wdeck = shuffle(S.wdisc.splice(0)); S.wmix = true; }   // wmix: the calm/standard sections are gone
     const w = S.wdeck.pop(); S.wcur = w; S.wused.push(w); return w;
   }
   async weatherFx(w) {

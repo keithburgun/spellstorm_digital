@@ -194,3 +194,6 @@
 1702	Dein Spielcode ist {s}
 1703	Ungesehene Karten von {c} ({0})
 1704	Deck und Hand zusammen, sortiert. Welche davon auf der Hand sind, wird nicht gezeigt.
+1705	Aktuelles Wetter
+1706	{0} Karten, sortiert — nicht in der Reihenfolge, in der sie kommen.
+1707	Sortiert — nicht in der Reihenfolge, in der sie kommen.

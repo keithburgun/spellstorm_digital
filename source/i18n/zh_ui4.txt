@@ -129,3 +129,6 @@ Code copied — send it to your friend.	代码已复制，发给你的朋友吧�
 Your game code is {s}	你的游戏代码是 {s}
 {c}’s unseen cards ({0})	{c}未见过的牌（{0}）
 Their deck and hand together, sorted. Which ones are in their hand isn’t shown.	其牌库和手牌合在一起并已排序。不会显示哪些在手牌中。
+Current weather	当前天气
+{0} cards, sorted — not in the order they’ll come up.	{0}张牌，已排序——并非出现的顺序。
+Sorted — not in the order they’ll come up.	已排序——并非出现的顺序。

@@ -1704,3 +1704,6 @@
 1702	U	Your game code is {s}
 1703	U	{c}’s unseen cards ({0})
 1704	U	Their deck and hand together, sorted. Which ones are in their hand isn’t shown.
+1705	U	Current weather
+1706	U	{0} cards, sorted — not in the order they’ll come up.
+1707	U	Sorted — not in the order they’ll come up.
