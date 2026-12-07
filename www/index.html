@@ -4687,7 +4687,7 @@ function xtra(p){
   if(P.wiz==='croh')h=`<span data-k="doom" class="stat${bump(p,'doom')}" title="DOOM Tokens">DOOM ${row('doom',P.doom,4)}</span>`;
   if(P.wiz==='may')h=`<span data-k="energy" class="stat${bump(p,'energy')}" title="Energy Tokens">Energy ${row('energy',P.energy,3)}</span>`;
   if(P.wiz==='abragail')h=`<button class="chip" data-a="journal" data-p="${p}">${tk('research')} Journal ${P.research.filter(Boolean).length}/6</button>`;
-  if(P.wiz==='oren')h=`<span class="stat" title="Chemistry Board Elements">${tk('chemF')}${P.chem.F} ${tk('chemE')}${P.chem.E} ${tk('chemW')}${P.chem.W}</span>`;
+  if(P.wiz==='oren')h=`<span class="stat" title="Chemistry Board Elements">${tk('chemF')}<b class="num">${P.chem.F}</b> ${tk('chemE')}<b class="num">${P.chem.E}</b> ${tk('chemW')}<b class="num">${P.chem.W}</b></span>`;
   if(P.wiz==='omar'){const T=P.trap;const vis=T&&(p===0||T.used);h=`<button class="chip" data-a="traps" data-p="${p}">Traps: ${T?(vis?esc(TRAPS[T.id].n)+(T.used?' (used)':''):'one set face-down'):'none set'}</button>`;}
   return h?`<div class="xtra">${h}</div>`:'';
 }
