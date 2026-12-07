@@ -782,7 +782,9 @@ body.pad #start{padding-bottom:64px}
 }
 @media (orientation:portrait){
   #app:not(.phone) #arena{--cw:min(23.5vw,10.9svh)}
-  #app:not(.phone) #hand .card{--cw:min(33vw,15svh)}
+  /* the hand's row keeps the height of full-size cards (so drawing never shifts the board); with more cards they shrink, to half size at 11 */
+  #app:not(.phone) #hand{min-height:calc(min(33vw,15svh)*1.4 + 14px);align-items:flex-start}
+  #app:not(.phone) #hand .card{--cw:calc(min(33vw,15svh)*var(--hs,1));transition:width .25s ease,height .25s ease}
   .wxline{font-size:.76rem;padding:5px 9px;margin-top:6px;height:calc(5.2em + 16px)}
 }
 /* phones held sideways: the line sits in the battle area, where the weather card was */
@@ -791,7 +793,7 @@ body.pad #start{padding-bottom:64px}
 /* free-for-all and co-op need the width for 3-4 battle slots */
 #app:has(.ffa) #arena{--cw:inherit!important}
 @media (orientation:landscape) and (min-width:720px) and (min-height:501px){#app:not(.phone):has(.ffa) .crow .card{--cw:min(7.6vw,15.5vh)}}
-#app.phone #arena{--cw:92px}#app.phone #hand .card{--cw:128px}#app.phone .wxline{font-size:.76rem;padding:5px 9px;margin-top:6px;height:calc(5.2em + 16px)}
+#app.phone #arena{--cw:92px}#app.phone #hand{min-height:calc(128px*1.4 + 14px);align-items:flex-start}#app.phone #hand .card{--cw:calc(128px*var(--hs,1));transition:width .25s ease,height .25s ease}#app.phone .wxline{font-size:.76rem;padding:5px 9px;margin-top:6px;height:calc(5.2em + 16px)}
 /*SKIN*/
 </style>
 </head>
@@ -1588,7 +1590,7 @@ function render(){if(S&&S.replay&&RPLAY&&RPLAY.view&&S.pl.length===2&&!render._m
   const opp=$('#opp'),me=$('#me');
   const MP=S.pl.length>2;$('#app').classList.toggle('multi',MP);opp.classList.toggle('pp',!MP);setH(opp,MP?seatsHTML():panel(1));setH(me,panel(0));
   opp.classList.toggle('ultglow',on('ult1'));me.classList.toggle('ultglow',on('ult0'));
-  setH($('#cloud'),cloudHTML());setH($('#arena'),arenaHTML());setH($('#hand'),handHTML());setH($('#prompt'),promptHTML());
+  setH($('#cloud'),cloudHTML());setH($('#arena'),arenaHTML());{const n=S.pl[0].hand.length;$('#hand').style.setProperty('--hs',n<=4?1:Math.max(.5,1-(n-4)*.07));}setH($('#hand'),handHTML());setH($('#prompt'),promptHTML());
   const bl=$('#blast');if(S.blast){bl.classList.add('show');setH(bl,blastHTML());}else bl.classList.remove('show');
   {const pb=$('#pzbar');if(pb){if(S&&S.puzzle&&!PZEND){pb.textContent=`Puzzle ${S.puzzle.id} · ${PUZZLE_GOAL_TEXT(S.puzzle.goal)}${S.puzzle.goal.rounds>1?` · turn ${Math.min(S.puzzle.rounds+1,S.puzzle.goal.rounds)} of ${S.puzzle.goal.rounds}`:''}`;pb.classList.add('show');}else pb.classList.remove('show');}}
   fitHearts();fitArena();layoutHand();anim();if(ONL.on&&ONL.role==='host')onlPush();spawnFloats();fitPrompt();renderCoach();fitPanel($('#blast .bpanel'));fitPanel($('#potov .bpanel'));
