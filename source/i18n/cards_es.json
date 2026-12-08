@@ -657,7 +657,7 @@
  "beetle_2e": {
   "title": "Revientaescarabajos",
   "text": [
-   "Descarta una carta de {fire}. Si lo haces, el jugador elegido recibe 3 de daño."
+   "Inflige 1 de daño a un jugador. Puedes descartar hasta 2 cartas de {fire} para aumentar el daño en 1 cada una."
   ],
   "flavor": "Héroe para muchos, Omar es considerado un ecoterrorista por los poderosos."
  },

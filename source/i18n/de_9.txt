@@ -197,3 +197,6 @@
 1705	Aktuelles Wetter
 1706	{0} Karten, sortiert — nicht in der Reihenfolge, in der sie kommen.
 1707	Sortiert — nicht in der Reihenfolge, in der sie kommen.
+1708	Käferbrecher: Du darfst bis zu 2 Feuer-Karten abwerfen (je +1 Schaden).
+1709	Käferbrecher: Welcher Spieler erleidet {0} Schaden?
+1710	{c}: Füge einem Spieler {0} Schaden zu. Du darfst bis zu {1} Feuer-Karten abwerfen, um den Schaden um je {2} zu erhöhen.

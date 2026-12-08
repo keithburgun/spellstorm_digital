@@ -655,7 +655,7 @@
  "beetle_2e": {
   "title": "Käferbrecher",
   "text": [
-   "Wirf eine {fire}-Karte ab. Wenn du das tust, erleidet der gewählte Spieler 3 Schaden."
+   "Füge einem Spieler 1 Schaden zu. Du darfst bis zu 2 {fire}-Karten abwerfen, um den Schaden um je 1 zu erhöhen."
   ],
   "flavor": "Für viele ein Held, gilt Omar den Mächtigen als Öko-Terrorist."
  },

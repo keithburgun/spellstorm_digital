@@ -1707,3 +1707,6 @@
 1705	U	Current weather
 1706	U	{0} cards, sorted — not in the order they’ll come up.
 1707	U	Sorted — not in the order they’ll come up.
+1708	U	Beetle Buster: you may discard up to 2 Fire cards (+1 damage each).
+1709	U	Beetle Buster: which player takes {0} damage?
+1710	U	{c}: Deal {0} damage to a player. You may discard up to {1} Fire cards to increase the damage by {2} each.

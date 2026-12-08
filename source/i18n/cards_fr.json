@@ -657,7 +657,7 @@
  "beetle_2e": {
   "title": "Écrase-Scarabée",
   "text": [
-   "Défaussez une carte {fire}. Si vous le faites, le joueur choisi subit 3 dégâts."
+   "Infligez 1 dégât à un joueur. Vous pouvez défausser jusqu’à 2 cartes {fire} pour augmenter les dégâts de 1 chacune."
   ],
   "flavor": "Héros pour beaucoup, Omar est considéré comme un écoterroriste par les puissants."
  },

@@ -100,7 +100,7 @@ rb_upgrade	{blast}{blast}{mana} / Bana a carta “X” da Nuvem da Tempestade. /
 rb_hack	{blast}{draw}{mana} / ~Nível II: Os outros jogadores descartam uma carta aleatória. / ~Nível III: {blast}		!scabbalee BaYTOBORMi Ω ####
 rb_drill	{blast}{mana} / Os oponentes que revelaram {water} ganham uma CINZA. / ~Nível III: Cause 1 de dano.		Eu sou o Garoto Robô!
 rb_blast	{draw}{draw} / ~Nível II: Cura 1. / ~Nível III: Cura 1 por oponente.		BUUUM!
-beetle_2e	Descarte uma carta de {fire}. Se fizer isso, o jogador escolhido sofre 3 de dano.	Herói para muitos, Omar é visto pelos poderosos como um ecoterrorista.
+beetle_2e	Cause 1 de dano a um jogador. Você pode descartar até 2 cartas de {fire} para aumentar o dano em 1 cada.	Herói para muitos, Omar é visto pelos poderosos como um ecoterrorista.
 databreach_2e	{power}{power} O oponente escolhido revela a mão e descarta uma carta à sua escolha. Se alguém revelou {water}, ganhe uma Ficha de Energia. / {ult}	“Isso! Entrei. Agora vamos ver o que esses idiotas estão tramando…”
 starshot_2e	Cause 1 de dano. Você pode perder 2 Fichas de Energia para resolver outra carta de {fire} da sua mão. / {ult}	“Ei, VOCÊ! Toma essa!”
 undertow_2e	{draw}. Os oponentes descartam duas cartas aleatórias. Se você REBATEU, ganhe uma Ficha de RUÍNA. {ult}	Croh veio à Tempestade de Feitiços em busca do caminho para dominar o mundo.

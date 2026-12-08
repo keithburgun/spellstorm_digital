@@ -197,3 +197,6 @@
 1705	Météo actuelle
 1706	{0} cartes, triées — pas dans l’ordre où elles sortiront.
 1707	Triées — pas dans l’ordre où elles sortiront.
+1708	Écrase-Scarabée : vous pouvez défausser jusqu’à 2 cartes Feu (+1 dégât chacune).
+1709	Écrase-Scarabée : quel joueur subit {0} dégâts ?
+1710	{c} : Infligez {0} dégât à un joueur. Vous pouvez défausser jusqu’à {1} cartes Feu pour augmenter les dégâts de {2} chacune.

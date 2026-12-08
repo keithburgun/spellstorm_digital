@@ -5,7 +5,9 @@ function mk(a,b,ed=2){const S=E.newState(a,b);E.applyEdition(S,ed);S.battle=1;S.
 const show=(t,ok,x)=>console.log(`${ok?'✓':'✗'} ${t}${x?'  — '+x:''}`);
 (async()=>{
  for(const ed of [1,2]){const {S}=mk('abragail','eve',ed);show(`Ed ${ed}: Abragail ${S.pl[0].hp}/${S.pl[0].max}, Eve ${S.pl[1].hp}/${S.pl[1].max}`,ed===2?S.pl[0].max===12&&S.pl[1].max===12:S.pl[0].max===16&&S.pl[1].max===14);}
- {const {S,g,L}=mk('omar','derby');S.pl[0].hand=[{u:901,id:'dart'}];const h=S.pl[1].hp;await E.CARDS.beetle.fx(g,0);show('Beetle Buster: discards a Fire card, chosen player takes 3',S.pl[1].hp===h-3&&!S.pl[0].hand.length,`Derby ${h} → ${S.pl[1].hp}`);}
+ {const {S,g,L}=mk('omar','derby');S.pl[0].hand=[{u:901,id:'dart'}];const h=S.pl[1].hp;await E.CARDS.beetle.fx(g,0);show('Beetle Buster: 1 damage, +1 for the Fire card discarded',S.pl[1].hp===h-2&&!S.pl[0].hand.length,`Derby ${h} → ${S.pl[1].hp}`);}
+ {const {S,g,L}=mk('omar','derby');S.pl[0].hand=[{u:902,id:'block'}];const h=S.pl[1].hp;await E.CARDS.beetle.fx(g,0);show('Beetle Buster: no Fire card, still 1 damage',S.pl[1].hp===h-1&&S.pl[0].hand.length===1,`Derby ${h} → ${S.pl[1].hp}`);}
+ {const {S,g,L}=mk('omar','derby');S.pl[0].hand=[{u:903,id:'dart'},{u:904,id:'dart'},{u:905,id:'dart'}];const h=S.pl[1].hp;let mx=0;const d0=g.io.decide;g.io.decide=(G,p,r)=>{if(r.k==='pick'){mx=r.max;return Promise.resolve(r.items.slice(0,2));}return d0(G,p,r);};await E.CARDS.beetle.fx(g,0);show('Beetle Buster: at most 2 Fire cards, 3 damage',mx===2&&S.pl[1].hp===h-3&&S.pl[0].hand.length===1,`max ${mx}, Derby ${h} → ${S.pl[1].hp}`);}
  {const {S,g,L}=mk('may','derby');S.pl[0].energy=2;S.pl[0].hand=[{u:902,id:'fb'},{u:905,id:'block'}];const h=S.pl[1].hp;await E.CARDS.starshot.fx(g,0);
    show('Star Shot: 1 damage, then lose 2 Energy to resolve Fireball from hand',S.pl[0].energy===0&&S.pl[1].hp<=h-2&&!S.pl[0].hand.some(c=>c.id==='fb')&&S.pl[0].discard.some(c=>c.id==='fb'),`Derby ${h} → ${S.pl[1].hp}, Energy 2 → ${S.pl[0].energy}, hand ${S.pl[0].hand.map(c=>c.id)}`);}
  {const {S,g,L}=mk('may','derby');S.pl[0].energy=1;S.pl[0].hand=[{u:902,id:'fb'}];const h=S.pl[1].hp;await E.CARDS.starshot.fx(g,0);

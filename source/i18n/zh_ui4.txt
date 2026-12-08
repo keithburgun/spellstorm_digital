@@ -132,3 +132,6 @@ Their deck and hand together, sorted. Which ones are in their hand isn’t shown
 Current weather	当前天气
 {0} cards, sorted — not in the order they’ll come up.	{0}张牌，已排序——并非出现的顺序。
 Sorted — not in the order they’ll come up.	已排序——并非出现的顺序。
+Beetle Buster: you may discard up to 2 Fire cards (+1 damage each).	甲虫克星：你可以弃置至多两张火牌（每张+1点伤害）。
+Beetle Buster: which player takes {0} damage?	甲虫克星：哪位玩家受到{0}点伤害？
+{c}: Deal {0} damage to a player. You may discard up to {1} Fire cards to increase the damage by {2} each.	{c}：对一名玩家造成{0}点伤害。你可以弃置至多{1}张火牌，每弃置一张伤害+{2}。

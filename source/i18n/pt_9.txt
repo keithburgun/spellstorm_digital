@@ -197,3 +197,6 @@
 1705	Clima atual
 1706	{0} cartas, em ordem — não na ordem em que vão sair.
 1707	Em ordem — não na ordem em que vão sair.
+1708	Esmaga-Besouro: você pode descartar até 2 cartas de Fogo (+1 de dano cada).
+1709	Esmaga-Besouro: qual jogador sofre {0} de dano?
+1710	{c}: Cause {0} de dano a um jogador. Você pode descartar até {1} cartas de Fogo para aumentar o dano em {2} cada.

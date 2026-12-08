@@ -657,7 +657,7 @@
  "beetle_2e": {
   "title": "Esmaga-Besouro",
   "text": [
-   "Descarte uma carta de {fire}. Se fizer isso, o jogador escolhido sofre 3 de dano."
+   "Cause 1 de dano a um jogador. Você pode descartar até 2 cartas de {fire} para aumentar o dano em 1 cada."
   ],
   "flavor": "Herói para muitos, Omar é visto pelos poderosos como um ecoterrorista."
  },

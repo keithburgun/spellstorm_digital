@@ -62,10 +62,18 @@ Object.assign(CARDS, {
     if (g.S.rev.some(c => isEl(c, 'W'))) { P.chem.E = Math.min(6, P.chem.E + 1); g.log(`${g.nm(o)} ${o === 0 ? 'gain' : 'gains'} +1 Earth Element.`); } } },
   // Omar
   beetle: { n: 'Beetle Buster', el: 'F', t: 1, v: 7, wiz: 1, ult: 1, fx: async (g, p) => {
-    const P = g.S.pl[p]; const fs = P.hand.filter(c => isEl(c, 'F')); if (!fs.length) { g.nofx('Beetle Buster: no Fire card to discard.'); return; }
-    if (ED2(g.S)) {   // 2E: discard a Fire card; a chosen player takes 3 damage
-      const [c] = await g.decide(p, { k: 'pick', q: 'Beetle Buster: discard a Fire card. If you did, a chosen player takes 3 damage.', items: fs, min: 1, max: 1, cpu: x => [worst(x)] });
-      await g.discardFrom(p, c, 'hand'); const t = await g.chooseOpp(p, 'Beetle Buster: which player takes 3 damage?'); await g.damage(t, 3, p); return; }
+    const P = g.S.pl[p]; const fs = P.hand.filter(c => isEl(c, 'F'));
+    if (ED2(g.S)) {   // 2E: deal 1 damage to a player; you may discard up to 2 Fire cards to add 1 damage each
+      let n = 0;
+      if (fs.length) {
+        // the bot always spends its weakest Fire card; a second one only if it is cheap (v <= 4) or the extra damage could finish an opponent
+        const low = Math.min(...g.opps(p).map(q => g.S.pl[q].hp));
+        const pick = await g.decide(p, { k: 'pick', q: 'Beetle Buster: you may discard up to 2 Fire cards (+1 damage each).', items: fs, min: 0, max: Math.min(2, fs.length),
+          cpu: x => { const s = x.slice().sort((a, b) => junkRank(a) - junkRank(b)); return s.length > 1 && (CARDS[s[1].id].v <= 4 || low <= 3) ? s.slice(0, 2) : s.slice(0, 1); } });
+        for (const c of pick) { await g.discardFrom(p, c, 'hand'); n++; }
+      }
+      const t = await g.chooseOpp(p, `Beetle Buster: which player takes ${1 + n} damage?`); await g.damage(t, 1 + n, p); return; }
+    if (!fs.length) { g.nofx('Beetle Buster: no Fire card to discard.'); return; }
     const pick = await g.decide(p, { k: 'pick', q: 'Beetle Buster: you may discard a Fire card from your hand to deal 2 damage.', items: fs, min: 0, max: 1, cpu: x => [worst(x)] });
     for (const c of pick) { await g.discardFrom(p, c, 'hand'); await g.dmg(p, 2); } } },
   shuriken: { n: 'Shuriken', el: 'W', t: 1, v: 7, wiz: 1, ult: 1, fx: async (g, p) => {

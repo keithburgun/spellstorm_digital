@@ -695,7 +695,7 @@
   "sub": "Omar Evans' Wizard Spell Card",
   "title": "Beetle Buster",
   "text": [
-   "Discard a {fire} card. If you did, chosen player takes 3 damage."
+   "Deal 1 damage to a player. You may discard up to 2 {fire} cards to increase the damage by 1 each."
   ],
   "flavor": "A hero to many, Omar is regarded by the powerful as an eco-terrorist."
  },

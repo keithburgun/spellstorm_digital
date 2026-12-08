@@ -197,3 +197,6 @@
 1705	Clima actual
 1706	{0} cartas, ordenadas — no en el orden en que saldrán.
 1707	Ordenadas — no en el orden en que saldrán.
+1708	Revientaescarabajos: puedes descartar hasta 2 cartas de Fuego (+1 de daño cada una).
+1709	Revientaescarabajos: ¿qué jugador recibe {0} de daño?
+1710	{c}: Inflige {0} de daño a un jugador. Puedes descartar hasta {1} cartas de Fuego para aumentar el daño en {2} cada una.

@@ -100,7 +100,7 @@ rb_upgrade	{blast}{blast}{mana} / Bannissez la carte « X » du Nuage de Tempêt
 rb_hack	{blast}{draw}{mana} / ~Rang II : Les autres joueurs défaussent une carte au hasard. / ~Rang III : {blast}		!scabbalee BaYTOBORMi Ω ####
 rb_drill	{blast}{mana} / Les adversaires qui ont révélé {water} gagnent une CENDRE. / ~Rang III : Infligez 1 dégât.		Je suis Robot Boy !
 rb_blast	{draw}{draw} / ~Rang II : Soin 1. / ~Rang III : Soin 1/adversaire.		BOUUUM !
-beetle_2e	Défaussez une carte {fire}. Si vous le faites, le joueur choisi subit 3 dégâts.	Héros pour beaucoup, Omar est considéré comme un écoterroriste par les puissants.
+beetle_2e	Infligez 1 dégât à un joueur. Vous pouvez défausser jusqu’à 2 cartes {fire} pour augmenter les dégâts de 1 chacune.	Héros pour beaucoup, Omar est considéré comme un écoterroriste par les puissants.
 databreach_2e	{power}{power} L’adversaire choisi révèle sa main et défausse une carte de votre choix. Si quelqu’un a révélé {water}, gagnez un jeton Énergie. / {ult}	« Oui ! J’y suis. Voyons ce que ces idiots préparent… »
 starshot_2e	Infligez 1 dégât. Vous pouvez perdre 2 jetons Énergie pour résoudre une autre carte {fire} de votre main. / {ult}	« Hé, TOI ! Prends ça ! »
 undertow_2e	{draw}. Les adversaires défaussent deux cartes au hasard. Si vous avez CONTRÉ, gagnez un jeton FUNESTE. {ult}	Croh est venu à la Tempête de Sorts chercher la voie de la domination mondiale.

@@ -98,7 +98,7 @@ rb_upgrade	{blast}{blast}{mana} / Verbanne die „X“-Karte der Sturmwolke. / ~
 rb_hack	{blast}{draw}{mana} / ~Stufe II: Andere Spieler werfen eine zufällige Karte ab. / ~Stufe III: {blast}		!scabbalee BaYTOBORMi Ω ####
 rb_drill	{blast}{mana} / Gegner, die {water} aufgedeckt haben, erhalten eine ASCHE. / ~Stufe III: Verursache 1 Schaden.		Ich bin Robo-Junge!
 rb_blast	{draw}{draw} / ~Stufe II: Heile 1. / ~Stufe III: Heile 1/Gegner.		WUUUMM!
-beetle_2e	Wirf eine {fire}-Karte ab. Wenn du das tust, erleidet der gewählte Spieler 3 Schaden.	Für viele ein Held, gilt Omar den Mächtigen als Öko-Terrorist.
+beetle_2e	Füge einem Spieler 1 Schaden zu. Du darfst bis zu 2 {fire}-Karten abwerfen, um den Schaden um je 1 zu erhöhen.	Für viele ein Held, gilt Omar den Mächtigen als Öko-Terrorist.
 databreach_2e	{power}{power} Der gewählte Gegner deckt seine Hand auf und wirft eine Karte deiner Wahl ab. Wenn jemand {water} aufgedeckt hat, erhalte einen Energiemarker. / {ult}	„Ja! Ich bin drin. Mal sehen, was diese Idioten als Nächstes vorhaben …“
 starshot_2e	Verursache 1 Schaden. Du darfst 2 Energiemarker verlieren, um eine andere {fire}-Karte aus deiner Hand abzuhandeln. / {ult}	„Hey, DU! Friss das!“
 undertow_2e	{draw}. Gegner werfen zwei zufällige Karten ab. Wenn du GEKONTERT hast, erhalte einen VERDAMMNIS-Marker. {ult}	Croh ist in den Zaubersturm gekommen, um seinen Weg zur Weltherrschaft zu finden.
