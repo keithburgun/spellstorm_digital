@@ -428,14 +428,14 @@ body.ceremony #prompt.ask{position:relative;z-index:36}
 #arena{overflow:visible}
 .optlist{display:flex;flex-direction:column;gap:8px;align-items:stretch;max-width:420px;margin:0 auto}
 @media (orientation:portrait),(max-width:719px){
-  #app:not(.phone){grid-template-rows:auto auto minmax(calc(var(--cw)*1.4 + 30px),1fr) auto auto auto!important;gap:7px}
+  #app:not(.phone){grid-template-rows:auto auto minmax(calc(var(--ab,var(--cw))*1.4 + 30px),1fr) auto auto auto!important;gap:7px}
   .cfoot{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;scrollbar-width:none;padding:1px 2px 2px}.cfoot::-webkit-scrollbar{display:none}
   .cfoot .chip{flex:none;font-size:.7rem}
   .rnd{font-size:.9rem;line-height:1.2}.wx{gap:3px}
   #arena{padding-top:2px;gap:10px}
   #prompt{padding:6px 10px;gap:6px 8px}#prompt .q{font-size:.92rem;flex-basis:200px}#prompt .btn{padding:.4em .95em;font-size:.88rem}
 }
-#app.phone{grid-template-rows:auto auto minmax(calc(var(--cw)*1.4 + 30px),1fr) auto auto auto!important}
+#app.phone{grid-template-rows:auto auto minmax(calc(var(--ab,var(--cw))*1.4 + 30px),1fr) auto auto auto!important}
 #app.phone .cfoot{flex-wrap:nowrap;overflow-x:auto;justify-content:safe center;scrollbar-width:none}#app.phone .cfoot .chip{flex:none;font-size:.7rem}
 .spbtns{display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap}.spbtns .lbl{font-size:.8rem}.btn.sm{padding:.3em .8em;font-size:.82rem}
 /* prompt fit */
@@ -781,19 +781,25 @@ body.pad #start{padding-bottom:64px}
   #app:not(.phone):not(:has(.ffa)) #arena{--cw:calc(min(10vw,17vh)/1.18)}
 }
 @media (orientation:portrait){
-  #app:not(.phone) #arena{--cw:min(23.5vw,10.9svh)}
+  /* --hb and --ab (hand and battle card widths) are worked out once per screen size in fitPhone(), never from the cards on screen */
+  #app:not(.phone) #arena{--cw:var(--ab,min(23.5vw,10.9svh))}
   /* the hand's row keeps the height of full-size cards (so drawing never shifts the board); with more cards they shrink, to half size at 11 */
-  #app:not(.phone) #hand{min-height:calc(min(33vw,15svh)*1.4 + 14px);align-items:flex-start}
-  #app:not(.phone) #hand .card{--cw:calc(min(33vw,15svh)*var(--hs,1));transition:width .25s ease,height .25s ease}
+  #app:not(.phone) #hand{min-height:calc(var(--hb,min(33vw,15svh))*1.4 + 14px);align-items:flex-start}
+  #app:not(.phone) #hand .card{--cw:calc(var(--hb,min(33vw,15svh))*var(--hs,1));transition:width .25s ease,height .25s ease}
   .wxline{font-size:.76rem;padding:5px 9px;margin-top:6px;height:calc(5.2em + 16px)}
 }
 /* phones held sideways: the line sits in the battle area, where the weather card was */
 .wxline.inarena{display:none}
 @media (orientation:landscape) and (max-height:500px){#app:not(.phone) #cloud .wxline{display:none}#app:not(.phone) .wxline.inarena{display:flex;margin:0;max-width:min(46vw,300px);align-self:center;font-size:.72rem;padding:4px 8px;height:calc(6.5em + 10px)}}
+/* phones held upright without room for it all (fitPhone sets .wxside): the weather sits beside the played cards, so the hand fits on the screen */
+#app.wxside #cloud .wxline{display:none!important}
+#app.wxside .wxline.inarena{display:flex!important;flex:1 1 0;min-width:0;margin:0;align-self:stretch;height:auto!important;font-size:.72rem!important;line-height:1.27;gap:0 12px;padding:3px 9px!important}
+#app.wxside .wxline.inarena .wxn{flex-basis:100%}#app.wxside #arena:has(.potion) .wxline.inarena{display:none!important}
+@media (orientation:portrait) and (max-width:380px){#cloud .cfoot{gap:6px!important}#cloud .cfoot .chip{padding-left:6px!important;padding-right:6px!important}}
 /* free-for-all and co-op need the width for 3-4 battle slots */
 #app:has(.ffa) #arena{--cw:inherit!important}
 @media (orientation:landscape) and (min-width:720px) and (min-height:501px){#app:not(.phone):has(.ffa) .crow .card{--cw:min(7.6vw,15.5vh)}}
-#app.phone #arena{--cw:92px}#app.phone #hand{min-height:calc(128px*1.4 + 14px);align-items:flex-start}#app.phone #hand .card{--cw:calc(128px*var(--hs,1));transition:width .25s ease,height .25s ease}#app.phone .wxline{font-size:.76rem;padding:5px 9px;margin-top:6px;height:calc(5.2em + 16px)}
+#app.phone #arena{--cw:var(--ab,92px)}#app.phone #hand{min-height:calc(var(--hb,128px)*1.4 + 14px);align-items:flex-start}#app.phone #hand .card{--cw:calc(var(--hb,128px)*var(--hs,1));transition:width .25s ease,height .25s ease}#app.phone .wxline{font-size:.76rem;padding:5px 9px;margin-top:6px;height:calc(5.2em + 16px)}
 /*SKIN*/
 </style>
 </head>
@@ -941,10 +947,24 @@ function fitBox(A,stack){if(!A)return;const k=[...A.children].filter(c=>c.offset
 let FITT=null;
 function fitArena(){fitBox($('#arena'),false);fitBox($('#cloud'),true);clearTimeout(FITT);FITT=setTimeout(()=>{fitBox($('#arena'),false);fitBox($('#cloud'),true);},400);}   // and re-check once things settle
 if(window.ResizeObserver){const aro=new ResizeObserver(()=>requestAnimationFrame(()=>{fitBox($('#arena'),false);fitBox($('#cloud'),true);}));setTimeout(()=>{for(const id of ['arena','cloud']){const e=document.getElementById(id);if(e)aro.observe(e);}},0);}
-function layoutHand(){const H=$('#hand');const cs=[...H.querySelectorAll('.card')];if(!cs.length)return;cs.forEach(c=>c.style.removeProperty('--cw'));
+// Phones held upright: the hand's card size is worked out once for the screen, so it only ever changes when the number of cards does.
+let PHK='',PHB=0;const upright=()=>$('#app').classList.contains('phone')||matchMedia('(orientation:portrait)').matches;
+function fitPhone(){const app=$('#app'),H=app.clientHeight,ph=app.classList.contains('phone'),ffa=!!app.querySelector('.ffa'),k=[gameId,app.clientWidth,H,innerWidth,ph,ffa,S.pl.map(p=>p.wiz),document.documentElement.lang].join();
+  if(k===PHK)return;const h=s=>$(s).offsetHeight;if(!h('#me')||!h('#cloud'))return;
+  const hb=ph?128:Math.min(innerWidth*.33,H*.15),ab=ffa?Math.min(innerWidth*.17,H*.11):ph?92:Math.min(innerWidth*.235,H*.109);
+  // the width left for one hand card + one played card, after the other rows: 48 for the prompt, 30 and 14 around the played cards and the hand
+  const left=()=>{const cs=getComputedStyle(app);return (H-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-5*(parseFloat(cs.rowGap)||0)-h('#opp')-h('#cloud')-h('#me')-48-30-14)/1.4;};
+  const size=t=>{const a=Math.max(ab*.66,Math.min(ab,t-hb));return [Math.max(40,Math.min(hb,t-a)),a];};   // short of room: the played cards give way first (down to two thirds), then the hand
+  app.classList.remove('wxside');let z=size(left());if(z[0]<hb*.85&&!ffa){app.classList.add('wxside');z=size(left());}
+  PHK=k;PHB=Math.floor(z[0]);app.style.setProperty('--hb',PHB+'px');app.style.setProperty('--ab',Math.floor(z[1])+'px');fitArena();}
+function layoutHand(){const H=$('#hand');const cs=[...H.querySelectorAll('.card')];if(!cs.length||!S)return;
+  if(upright()){fitPhone();cs.forEach(c=>c.style.removeProperty('--cw'));fanHand(H,cs,PHB*(parseFloat(H.style.getPropertyValue('--hs'))||1));return;}
+  if(PHK){PHK='';$('#app').classList.remove('wxside');$('#app').style.removeProperty('--hb');$('#app').style.removeProperty('--ab');}
+  cs.forEach(c=>c.style.removeProperty('--cw'));
   {const app=$('#app'),ar=app.getBoundingClientRect(),pb=parseFloat(getComputedStyle(app).paddingBottom)||0,top=H.getBoundingClientRect().top+4;const avail=ar.bottom-pb-top-4,ch=cs[0].getBoundingClientRect().height;
    if(ch>avail&&avail>30){const nw=Math.floor(avail/1.4);cs.forEach(c=>c.style.setProperty('--cw',nw+'px'));}}
-  const w=cs[0].getBoundingClientRect().width;const avail=H.clientWidth-12,n=cs.length;
+  fanHand(H,cs,cs[0].getBoundingClientRect().width);}
+function fanHand(H,cs,w){const avail=H.clientWidth-12,n=cs.length;
   const need=n*w+(n-1)*6;const m=(need>avail&&n>1)?Math.max(-w*0.78,(avail-w)/(n-1)-w):6;cs.forEach((c,i)=>{c.style.marginLeft=i?m+'px':'0';c.style.zIndex=i+1;});}
 addEventListener('resize',()=>{fitArena();layoutHand();requestAnimationFrame(layoutHand);});
 function settle(){if(S)render();layoutHand();setTimeout(()=>{if(S)render();layoutHand();},300);setTimeout(layoutHand,700);}
@@ -1553,7 +1573,7 @@ function arenaHTML(){
 }
 // Glittering Dust (weather): Earth cards do nothing when resolved but heal 2. Make that hard to miss.
 function glitOn(){return !!(S&&S.wcur==='glitter');}
-function glitFlash(snd){FX.wglit=performance.now()+1300;const w=document.querySelector('.wxline');if(w){w.classList.remove('glit');void w.offsetWidth;w.classList.add('glit');}if(snd!==false)SFX.play('glint');}
+function glitFlash(snd){FX.wglit=performance.now()+1300;const w=[...document.querySelectorAll('.wxline')].find(e=>e.offsetParent);if(w){w.classList.remove('glit');void w.offsetWidth;w.classList.add('glit');}if(snd!==false)SFX.play('glint');}
 function glitNote(c){return glitOn()&&CARDS[c.id].el==='E'&&S.pl[0].hand.includes(c)?`<div class="glitnote"><i class="wcard ci-w_glitter"></i><span><b>Glittering Dust is out.</b> Earth cards do nothing this round except heal 2.</span></div>`:'';}
 function handHTML(){
   let pl=pending&&pending.req.k==='play';

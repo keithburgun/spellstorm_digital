@@ -24,7 +24,7 @@ async def main():
         b=await p.chromium.launch(); errs=[]; bad=0
         for (w,h) in [(390,844),(360,740),(460,888),(851,393),(813,480),(813,560),(1024,600),(1100,580),(1280,640),(1366,768)]:
             ctx=await b.new_context(viewport={'width':w,'height':h},is_mobile=w<900,has_touch=w<900); pg=await ctx.new_page(); pg.on('pageerror',lambda e:errs.append(str(e)))
-            await pg.goto('file://'+os.path.abspath(os.path.join(os.path.dirname(__file__),'..','dist','spellstorm.html'))); await pg.evaluate("OPT.tutAsked=true;saveOpt();1"); await pg.click('[data-a=t_play]')
+            await pg.goto('file://'+os.path.abspath(os.path.join(os.path.dirname(__file__),'..','dist','spellstorm.html'))); await pg.evaluate("OPT.tutAsked=true;OPT.lang='en';saveOpt();1"); await pg.reload(); await pg.wait_for_timeout(600); await pg.click('[data-a=t_play]')
             await pg.click('[data-a=tile][data-r=me][data-w=oren]'); await pg.click('[data-a=tile][data-r=opp][data-w=may]'); await pg.click('[data-a=launch]')
             for i in range(300):
                 k=await pg.evaluate("pending&&pending.req.k")
