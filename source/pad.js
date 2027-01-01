@@ -130,7 +130,7 @@ function back(){
     if(alt&&/^(close|back|cancel|keep|not now|no\b|done|ok\b)/i.test(alt.textContent.trim())){alt.click();return;}
     closeOv();return;}
   {const m=modal();if(m){if(m.id==='rpbar'){const x=m.querySelector('[data-a=rpexit]');if(x)x.click();}return;}}
-  if(shown(q('#start'))){const b=q('#start [data-a=totitle]');if(b)b.click();else showTitle();return;}
+  if(shown(q('#start'))){const b=q('#start [data-a=totitle]');if(b)b.click();else toTitle();return;}
   if(shown(q('#title')))return;
   if(S&&S.over&&endCache&&endCache.S===S){openOv(endCache.html);return;}   // the match is over: B brings the results back
   if(S)menu();}

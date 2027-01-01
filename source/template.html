@@ -800,6 +800,19 @@ body.pad #start{padding-bottom:64px}
 #app:has(.ffa) #arena{--cw:inherit!important}
 @media (orientation:landscape) and (min-width:720px) and (min-height:501px){#app:not(.phone):has(.ffa) .crow .card{--cw:min(7.6vw,15.5vh)}}
 #app.phone #arena{--cw:var(--ab,92px)}#app.phone #hand{min-height:calc(var(--hb,128px)*1.4 + 14px);align-items:flex-start}#app.phone #hand .card{--cw:calc(var(--hb,128px)*var(--hs,1));transition:width .25s ease,height .25s ease}#app.phone .wxline{font-size:.76rem;padding:5px 9px;margin-top:6px;height:calc(5.2em + 16px)}
+/* Card Wipe: rows of cards cross the whole screen and the next screen is behind them */
+#wipe{position:fixed;inset:0;z-index:990;overflow:hidden;contain:strict;cursor:default}
+#wipe canvas{position:absolute;left:0;will-change:transform}
+/* opening the app: up from black, then the logo, then the buttons from top to bottom */
+#introblk{position:fixed;inset:0;z-index:28;background:#000;pointer-events:none}
+#title.intro .tlogo,#title.intro .tbtn,#title.intro .fine,#title.intro .tmute,#title.intro .tdiscord,#title.intro .lobbybanner{opacity:0;animation:none}
+body.introgo #introblk{animation:introblk .5s ease-out both}
+body.introgo #title.intro .tlogo{animation:intrologo .5s cubic-bezier(.2,.9,.3,1.15) .45s both}
+body.introgo #title.intro .tbtn{animation:introbtn .24s ease-out calc(.95s + var(--i,0)*.075s) both}
+body.introgo #title.intro :is(.fine,.tmute,.tdiscord,.lobbybanner){animation:introfade .35s ease-out 1.5s both}
+@keyframes introblk{to{opacity:0}}@keyframes introfade{from{opacity:0}to{opacity:1}}
+@keyframes intrologo{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
+@keyframes introbtn{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
 /*SKIN*/
 </style>
 </head>
@@ -824,7 +837,8 @@ body.pad #start{padding-bottom:64px}
 <div id="blast" aria-live="polite"></div>
 <div id="potov" aria-live="polite"></div>
 <div id="nb" aria-hidden="true"><div class="nbt">NEW BATTLE!</div><div class="nbs"></div></div>
-<div id="title"><div class="hero ci-hero2" aria-hidden="true"></div><div class="tlogo ci-logo" role="img" aria-label="Spellstorm"></div>
+<div id="introblk" aria-hidden="true"></div>
+<div id="title" class="intro"><div class="hero ci-hero2" aria-hidden="true"></div><div class="tlogo ci-logo" role="img" aria-label="Spellstorm"></div>
   <div id="lobbybanner" class="lobbybanner" hidden></div><div id="updbanner" class="lobbybanner" hidden></div><nav class="tmenu" aria-label="Main menu"><button class="tbtn updtbtn" data-a="updgo" id="updbtn" hidden>Update Available!</button><button class="tbtn primary" data-a="t_cont" id="contbtn" hidden>Continue match</button><button class="tbtn primary" data-a="t_play" id="playbtn">Play</button><button class="tbtn" data-a="t_online" id="onlbtn">Play Online</button><button class="tbtn" data-a="t_lib">Card Library</button><button class="tbtn" data-a="t_opts">Options</button><button class="tbtn" data-a="t_stats">Stats</button><button class="tbtn" data-a="t_exit">Exit</button></nav>
   <p class="fine">Design by Keith Burgun - Art by Christina Zhong</p><button id="tmute" class="tmute" data-a="titlemute" aria-label="Mute sound" aria-pressed="false" title="Mute sound"></button><a id="tdiscord" class="tdiscord" href="https://discord.gg/Z8TVfe4" target="_blank" rel="noopener" data-ext aria-label="Spellstorm on Discord" title="Join the Spellstorm Discord"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.32 4.37A19.8 19.8 0 0 0 15.4 2.84a.07.07 0 0 0-.08.04c-.21.38-.45.87-.61 1.25a18.3 18.3 0 0 0-5.48 0 12.6 12.6 0 0 0-.62-1.25.08.08 0 0 0-.08-.04 19.7 19.7 0 0 0-4.92 1.53.07.07 0 0 0-.03.03C.53 9.05-.32 13.58.1 18.06c0 .02.01.04.03.06a19.9 19.9 0 0 0 6 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.23-1.99a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.89.08.08 0 0 1-.01-.13l.37-.29a.07.07 0 0 1 .08-.01c3.93 1.79 8.18 1.79 12.06 0a.07.07 0 0 1 .08.01l.37.29a.08.08 0 0 1-.01.13c-.6.35-1.22.65-1.87.89a.08.08 0 0 0-.04.11c.36.7.78 1.36 1.23 1.99a.08.08 0 0 0 .08.03 19.8 19.8 0 0 0 6-3.03.08.08 0 0 0 .03-.05c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03ZM8.02 15.33c-1.18 0-2.16-1.09-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.96 2.42-2.16 2.42Zm7.97 0c-1.18 0-2.15-1.09-2.15-2.42 0-1.33.95-2.42 2.15-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.33-.95 2.42-2.16 2.42Z"/></svg></a></div>
 <div id="start">
@@ -1172,9 +1186,11 @@ const SFX={ctx:null,vol(){return OPT.muted?0:+(OPT.vol??0.5)},
  noise(d,g,t0=0,hp=800,lp=6000){const c=this.ctx,n=Math.max(1,c.sampleRate*d|0),buf=c.createBuffer(1,n,c.sampleRate),x=buf.getChannelData(0);for(let i=0;i<n;i++)x[i]=(sfxRand()*2-1)*Math.pow(1-i/n,2);
   const s=c.createBufferSource(),f1=c.createBiquadFilter(),f2=c.createBiquadFilter(),a=c.createGain();s.buffer=buf;f1.type='highpass';f1.frequency.value=hp;f2.type='lowpass';f2.frequency.value=lp;a.gain.value=g*this.vol();s.connect(f1).connect(f2).connect(a).connect(c.destination);s.start(c.currentTime+t0);},
  // how long each sound rings (seconds): a sound can't start again while it is still playing
- DUR:{weather:.8,glint:.7,tierup:1.1,woosh:.8,roar:1.2,card:.12,reveal:.3,counter:.38,hit:.16,heal:.36,shard:.3,ice:.3,ash:.36,void:.85,curse:.8,gain:.3,tick:.08,nav:.035,newbattle:.9,ult:.9,win:1.2,lose:1.2},busy:{},
+ DUR:{start:.7,wipe:1.2,weather:.8,glint:.7,tierup:1.1,woosh:.8,roar:1.2,card:.12,reveal:.3,counter:.38,hit:.16,heal:.36,shard:.3,ice:.3,ash:.36,void:.85,curse:.8,gain:.3,tick:.08,nav:.035,newbattle:.9,ult:.9,win:1.2,lose:1.2},busy:{},
  seq(k,n,gap){const g=Math.max(gap,((this.DUR[k]||.25)*1000)+30);for(let i=0;i<n;i++)setTimeout(()=>this.play(k),i*g);},
  play(k){if(!this.ctx||this.vol()<=0||this.mute)return;const now=performance.now();if((this.busy[k]||0)>now)return;this.busy[k]=now+(this.DUR[k]||.25)*1000;try{switch(k){
+  case 'start':[392,523.3,659.3,784,1046.5].forEach((f,i)=>this.tone(f,.34-i*.02,'triangle',.085,i*.045));this.tone(196,.5,'sine',.12);this.tone(2093,.4,'sine',.03,.2);this.noise(.3,.05,.1,5000,13000);break;   // Play: a bright rising chord
+  case 'wipe':for(let i=0;i<13;i++)this.noise(.085,.13+.1*Math.sin(Math.PI*i/12),.03+i*.082+sfxRand()*.03,900+i*60,6500);this.noise(1.05,.1,0,200,1500);break;   // Card Wipe: cards riffling past
   case 'card':this.noise(.07,.35,0,1500,7000);break;
   case 'reveal':this.noise(.22,.22,0,400,3000);this.tone(330,.18,'triangle',.07,.02,520);break;
   case 'counter':this.tone(880,.12,'triangle',.11);this.tone(1320,.2,'triangle',.09,.08);break;
@@ -1527,7 +1543,7 @@ function importReplay(txt){let o;try{o=JSON.parse(String(txt||'').trim());}catch
 function watchReplay(h,from){if(!h||!h.rpx)return;closeOv();begin(h.me.wiz,null,{replay:{h,from}});}
 function replayDone(r){if(!RPLAY)return;const h=RPLAY.h;gameId++;pending=null;thinking=false;if(RPLAY.ff){RPLAY.ff=false;speed=RPLAY.speed0;SFX.mute=false;SEEN=new Map();ANIM_ON=false;}RPLAY.done=true;RPLAY.auto=false;RPLAY.paused=true;RPLAY.target=null;render();rpBar();if(RPLAY.exp){exportReady();return;}
   toast(`End of the replay: ${h.won?'you won':'you lost'} ${({shards:'by Storm Shards',health:'by health',tie:'on the tiebreak',resign:'by resignation'})[h.why]||''}.`);}
-function replayExit(){let from=RPLAY&&RPLAY.from;if(from==='import')from='hist';if(RPLAY)speed=RPLAY.speed0;SFX.mute=false;RPLAY=null;$('#rpbar').classList.remove('show');closeOv();showTitle();if(from==='hist'){statsTab='hist';statsSheet();}}
+function replayExit(){let from=RPLAY&&RPLAY.from;if(from==='import')from='hist';SFX.mute=false;closeOv();if(RPLAY)RPLAY.paused=true;toTitle(()=>{if(from==='hist'){statsTab='hist';statsSheet();}});}
 function xtra(p){
   const P=S.pl[p],row=(k,n,m)=>`<span class="tokrow">${Array.from({length:m},(_,i)=>`<i class="tk ci-tk_${k} ${i<n?'':'off'}"></i>`).join('')}</span>`;let h='';
   if(P.rb)h=`<span data-k="energy" class="stat" title="Blast Tokens (his Blast Score)">Blast ${row('blast',P.blast,6)}</span><span class="rbult" title="Ultimate cards: one face-up, one face-down">${P.ultUp?`<button class="card ci-${P.ultUp.id}" data-a="rbup" data-p="${p}" aria-label="${esc(CARDS[P.ultUp.id].n)}"></button>`:''}${P.ultDown?'<i class="card back ci-back"></i>':''}</span>`;
@@ -1810,7 +1826,7 @@ function showEnd(r,fresh=[]){
 
 // ---------- events ----------
 document.addEventListener('click',e=>{
-  const b=e.target.closest('[data-a]');
+  if(WIPE)return;const b=e.target.closest('[data-a]');
   if(!b){if(e.target.id==='ov'&&!inLobby())closeOv();return;}
   const a=b.dataset.a;
   if(a==='close'){closeOv();if(pending&&pending.req.k==='pick'){}return;}
@@ -1833,7 +1849,7 @@ document.addEventListener('click',e=>{
   if(a==='log'){openOv(`<h2>Battle log</h2><ol class="log" id="logm" style="max-height:60vh"></ol><div class="acts"><button class="btn alt" data-a="close">Close</button></div>`);renderLog();return;}
   if(a==='journal'){const P=S.pl[+b.dataset.p];openOv(`<h2>${p0(b)} Journal</h2><div class="bigwiz ci-journal" style="width:min(80vw,40vh*0.652,300px)"></div><ul class="jl">${(S&&S.ed===2?JOURNAL2:JOURNAL).map((j,i)=>`<li class="${P.research[i]?'on':''}">${P.research[i]?tk('research'):''}${esc(j)}</li>`).join('')}</ul><p class="lbl" style="text-align:left">Highlighted powers activate at the start of every battle.</p><div class="acts"><button class="btn alt" data-a="close">Close</button></div>`);return;}
   if(a==='trap'){const T=S.pl[+b.dataset.p].trap;if(T)openOv(`<div class="bigcard ci-${TRAPS[T.id].img}"></div><p style="text-align:center">${T.used?'Used — inactive until the next Hidden Movement.':'Armed. '+esc(TRAPS[T.id].trig)}</p><div class="acts"><button class="btn alt" data-a="close">Close</button></div>`);return;}
-  if(a==='t_play'){$('#title').style.display='none';showStart();return;}
+  if(a==='t_play'){if(PLAYT)return;SFX.play('start');PLAYT=setTimeout(()=>{PLAYT=0;toStart(1);},RM()?0:140);return;}
   if(a==='t_opts'){optionsSheet();return;}
   if(a==='acct'){acctSheet();return;}
   if(a==='acctgo'||a==='acctnew'){acctSubmit(a==='acctnew');return;}
@@ -1846,7 +1862,7 @@ document.addEventListener('click',e=>{
   if(a==='newpw'){acctNewPw();return;}
   if(a==='t_stats'){statsTab='rec';statsSheet();return;}
   if(a==='t_exit'){exitGame();return;}
-  if(a==='totitle'){closeOv();if(ONL.on)onlLeave();showTitle();return;}
+  if(a==='totitle'){closeOv();toTitle();return;}
   if(a==='stab'){statsTab=b.dataset.v;statsSheet();return;}
   if(a==='sdiff'){statsDiff=b.dataset.v;statsSheet();return;}
   if(a==='setdiff'){if(OPT.tour&&loadProf().tour)return;if(OPT.mode==='coop'||((OPT.mode||'duel')==='duel'&&pickSel.opp==='robot'&&!rnd.opp&&!OPT.tour))OPT.rbdiff=b.dataset.v;else OPT.diff=b.dataset.v;saveOpt();drawSelect();return;}
@@ -1903,7 +1919,7 @@ document.addEventListener('click',e=>{
   if(a==='olcopy'){const l=onlLink();(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).then(()=>toast('Invite link copied — send it to your friend.'),()=>{prompt('Copy this invite link:',l);});return;}
   if(a==='oljoinlobby'){closeOv();onlJoin(b.dataset.code);return;}
   if(a==='olcancel'){const was=ONL.on;onlLeave();closeOv();if(was){showTitle();toast('You left the online lobby. You can play a normal game any time.');}return;}
-  if(a==='olexit'){onlLeave();closeOv();showTitle();return;}
+  if(a==='olexit'){closeOv();toTitle();return;}
   if(a==='hrow'){const i=+b.dataset.i;HOPEN=HOPEN===i?-1:i;statsSheet();return;}
   if(a==='tip'){showTip();return;}
   if(a==='tipplay'){const c=S&&S.pl[0].hand.find(x=>x.u==b.dataset.u);closeOv();if(c&&pending&&pending.req.k==='play'){SFX.play('card');answer(c);}return;}
@@ -1928,7 +1944,7 @@ document.addEventListener('click',e=>{
   if(a==='reportsend'){sendReport();return;}
   if(a==='pzpick'){pickSel.pz=+b.dataset.i;drawSelect();return;}
   if(a==='pzgo'){closeOv();puzzleLaunch(+b.dataset.i);return;}
-  if(a==='pzlist'){closeOv();OPT.mode='puzzle';saveOpt();showTitle();$('#title').style.display='none';showStart();return;}
+  if(a==='pzlist'){closeOv();OPT.mode='puzzle';saveOpt();cardWipe(()=>{showTitle();$('#title').style.display='none';showStart();},-1);return;}
   if(a==='pzhint'){const D=S&&S.puzzle&&PUZZLES[S.puzzle.id-1];if(D){const p=$('#sheet .pzgoal');if(p&&!$('#sheet .pzhint'))p.insertAdjacentHTML('afterend',`<p class="pzhint">💡 ${esc(D.hint)}</p>`);}return;}
   if(a==='tournew1'){const T=loadProf().tour;openOv(`<h2>Start a new tournament?</h2><p>Your current run${T?` (${T.wins||0}/7 defeated)`:''} will end, and the match in progress counts as a loss.</p><div class="acts"><button class="btn" data-a="tournew2" style="background:var(--hp)">End this run</button><button class="btn alt" data-a="close">Keep playing</button></div>`);return;}
   if(a==='tournew2'){const P=loadProf();if(P.tour){P.games=(P.games||0)+1;P.tour=null;saveProf(P);}clearSave();closeOv();drawSelect();toast('Tournament ended. Start a new one whenever you like.');return;}
@@ -1947,7 +1963,7 @@ document.addEventListener('click',e=>{
   if(a==='zoomi'){const c=pending.req.items[+b.dataset.i];preview(c,`<button class="btn" data-a="openpick">Back to choices</button>`);return;}
   if(a==='pickok'){const r=pending.req;if(sel.length<r.min||sel.length>r.max)return;answer(sel.map(i=>r.items[i]));return;}
   if(a==='again'){closeOv();launch();return;}
-  if(a==='restart'){closeOv();showStart();return;}
+  if(a==='restart'){closeOv();toStart(-1);return;}
   if(a==='tile'){const w=b.dataset.w,r=b.dataset.r;if(r==='opp'&&(OPT.mode||'duel')!=='duel'){const need=selNeed();const L=pickSel.opps=(pickSel.opps||[]).filter(x=>x!==pickSel.me);const i=L.indexOf(w);if(i>=0)L.splice(i,1);else{L.push(w);while(L.length>need)L.shift();}}else{pickSel[r]=w;if(r==='me'&&pickSel.opps)pickSel.opps=pickSel.opps.filter(x=>x!==w);}drawSelect();return;}
   if(a==='readwiz'){wizCard(b.dataset.w);return;}
   if(a==='launch'){launch();return;}
@@ -2541,7 +2557,10 @@ function optionsSheet(confirmReset){
 const p0=b=>+b.dataset.p===0?'Your':esc(WIZ[S.pl[1].wiz].short)+'’s';
 function showStart(){gameId++;teardown();S=null;setTimeout(()=>{if(!OPT.tutAsked){OPT.tutAsked=true;saveOpt();openOv(`<h2>Welcome to Spellstorm!</h2><p>Do you want to play an interactive tutorial? (You can also read the rules in the menu, or play the tutorial later via the Tutorial button.)</p><div class="acts"><button class="btn" data-a="tutstart">Play the tutorial</button><button class="btn alt" data-a="close">Not now</button></div>`);}},250);document.body.classList.remove('shop');$('#start').style.display='flex';drawSelect();}
 let TOURRES=null;
-async function begin(w,opp,o={}){
+// From a menu screen the match opens with a Card Wipe; from another match (Play again) it starts at once.
+function begin(w,opp,o={}){const menu=$('#start').style.display!=='none'||$('#title').style.display!=='none';
+  if(!menu||(o.replay&&o.replay.exp))return beginNow(w,opp,o);const g=gameId;return cardWipe(()=>{if(g===gameId)beginNow(w,opp,o);});}
+async function beginNow(w,opp,o={}){
   const id=++gameId;teardown();$('#start').style.display='none';$('#title').style.display='none';logs=[];FX={};pending=null;
   SEEN=new Map();ANIM_ON=false;TRANSIT=new Map();LASTV=[{},{}];LASTSP=null;LASTJ=null;LASTVOID=null;TOURRES=null;TUT.step=null;TUT.res=null;TUT.off=false;TUT.seen={};
   if(o.resume){S=o.resume.S;TR=o.resume.TR;logs=o.resume.logs||[];if(TR&&TR.rpx){TR.rpx.resumed=true;}}
@@ -2556,16 +2575,64 @@ async function begin(w,opp,o={}){
   if(o.resume)makeIO(id).log(`Match resumed at battle ${S.battle}, round ${S.round}.`,'head');
   else makeIO(id).log(S.puzzle?`Puzzle ${S.puzzle.id}: ${PUZZLES[S.puzzle.id-1].title}. ${PUZZLE_GOAL_TEXT(S.puzzle.goal)}`:S.daily?`Daily Challenge: ${S.daily.C.title}. ${GOALTXT(S.daily.C.goal)}`:S.online?`Online match: you play ${WIZ[S.pl[0].wiz].n} against ${WIZ[S.pl[1].wiz].n}.`:S.ranked?`Ranked match: you play ${WIZ[S.pl[0].wiz].n} against ${S.ranked.name} (Elo ${S.ranked.elo}), who plays ${WIZ[S.pl[1].wiz].n}.`:S.mode==='coop'?`Co-op: you play ${WIZ[S.pl[0].wiz].n} with ${S.pl.slice(1,-1).map(P=>WIZ[P.wiz].n).join(', ')} against Robot Boy.`:S.mode==='2v2'?`Two-on-Two: you and ${WIZ[S.pl[2].wiz].n} against ${WIZ[S.pl[1].wiz].n} and ${WIZ[S.pl[3].wiz].n}.`:S.pl.length>2?`Free-for-All: you play ${WIZ[S.pl[0].wiz].n} against ${S.pl.slice(1).map(P=>WIZ[P.wiz].n).join(', ')}.`:`You play ${WIZ[S.pl[0].wiz].n}; the CPU plays ${WIZ[S.pl[1].wiz].n}. ${S.init===0?'You have':WIZ[S.pl[1].wiz].short+' has'} the Initiative.`,'head');
   if(o.puzzle)setTimeout(()=>{if(id===gameId)puzzleIntro(o.puzzle);},300);
+  while(WIPE)await WIPE;if(id!==gameId)return;   // the first cards are dealt once the wipe has cleared
   try{const r=await (o.resume||o.puzzle?G.resumeRun():G.run());if(id!==gameId)return;if(S.puzzle){puzzleCheck('over');return;}if(S.replay){replayDone(r);return;}clearSave();S.blast=null;S.potion=null;pending=null;TUT.step=null;const fresh=recordGame(r);render();SFX.play(r.winner===0?'win':'lose');await sleep(600);if(id===gameId)showEnd(r,fresh);}
   catch(err){console.error(err);if(id===gameId)openOv(`<h2>Something went wrong</h2><p>${esc(err.message)}</p><div class="acts"><button class="btn" data-a="again">Restart</button></div>`);}
 }
 function resign(){if(!S||S.over)return;const opp=[...S.pl.keys()].find(q=>q!==0&&!S.pl[q].out&&(!S.team||S.team[q]!==S.team[0]))??1,wasTour=TR&&TR.tour;
-  const r={winner:opp,why:'resign'};S.over=r;gameId++;pending=null;recordGame(r);clearSave();closeOv();showTitle();}
+  const r={winner:opp,why:'resign'};S.over=r;gameId++;pending=null;recordGame(r);clearSave();closeOv();toTitle();}
 function teardown(){unseedRandom();ENDOV=null;MEDALRES=null;thinking=false;{const ce=document.getElementById('cine');if(ce)ce.remove();}speed=OPT.speed||1;if(RPLAY){speed=RPLAY.speed0;RPLAY=null;}SFX.mute=false;{const rb=document.getElementById('rpbar');if(rb)rb.classList.remove('show');}ACK=null;pending=null;if(typeof TUT!=='undefined'){TUT.step=null;TUT.res=null;}const co=document.getElementById('coach');if(co)co.classList.remove('show');document.querySelectorAll('.tutring').forEach(e=>e.classList.remove('tutring'));thinking=false;sel=[];closeOv();for(const id of ['prompt','cloud','arena','hand','opp','me','blast','potov']){const e=$('#'+id);if(e){e.innerHTML='';e._h=null;}}
   $('#blast').classList.remove('show');$('#potov').classList.remove('show');document.body.classList.remove('shop','ceremony');$('#prompt').classList.remove('ask','waiting');
   document.querySelectorAll('.ghost,.flt').forEach(e=>e.remove());$('#toast').classList.remove('show');$('#nb').classList.remove('go');FX={};FLQ=[];LASTSNAP=[null,null];LASTW=null;LASTINIT=null;}
 function tmuteDraw(){const b=document.getElementById('tmute');if(!b)return;const m=!!OPT.muted;b.classList.toggle('on',m);b.setAttribute('aria-pressed',m);b.setAttribute('aria-label',m?'Unmute sound':'Mute sound');b.title=m?'Sound off — click to unmute':'Sound on — click to mute';
   b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" fill-opacity=".25"/>${m?'<path d="M16 9.5l5 5M21 9.5l-5 5"/>':'<path d="M15.5 9a4 4 0 0 1 0 6"/><path d="M18.2 6.5a7.5 7.5 0 0 1 0 11"/>'}</svg>`;}
+// ---------- Card Wipe ----------
+// Rows of Spell cards (every other one face-down) cross the screen, each row at its own speed. At the moment they cover
+// everything, the screen underneath is switched. Each row is drawn ahead of time as one picture, so the wipe only moves pictures.
+let PLAYT=0,WIPE=null,WSET=null,WSETP=null;
+const wipeKey=()=>innerWidth+'x'+innerHeight+(I18N.lang||'')+(OPT.ed1?1:2);
+function wipeImg(id){const e=document.createElement('i');e.className='card ci-'+id;e.style.cssText='position:fixed;left:-999px;visibility:hidden';document.body.appendChild(e);
+  const m=/url\("?(.*?)"?\)/.exec(getComputedStyle(e).backgroundImage);e.remove();if(!m)return Promise.resolve(null);const im=new Image();im.src=m[1];return im.decode().then(()=>im,()=>null);}
+function wipePrep(){if(WSET&&WSET.key===wipeKey())return Promise.resolve(WSET);if(WSETP)return WSETP;
+  return WSETP=(async()=>{const key=wipeKey(),W=innerWidth,H=innerHeight,n=H>W?6:4,ch=Math.ceil(H/n*1.1),cw=Math.round(ch/1.4),step=Math.round(cw*.94),L=W*1.5,per=Math.ceil((L-cw)/step)+1;
+    const ids=STORM_IDS.slice().sort(()=>sfxRand()-.5).slice(0,12);const [back,...fr]=await Promise.all(['back',...ids].map(wipeImg));const faces=fr.filter(Boolean);if(!back||!faces.length)throw 0;
+    const q=Math.min(devicePixelRatio||1,W>1000?1:1.5),rows=[];let f=0;
+    for(let i=0;i<n;i++){const c=document.createElement('canvas'),w=step*(per-1)+cw;c.width=Math.round(w*q);c.height=Math.round(ch*q);c.style.cssText=`width:${w}px;height:${ch}px;top:${Math.round(H/n*(i+.5)-ch/2)}px`;
+      const g=c.getContext('2d');g.scale(q,q);g.imageSmoothingQuality='high';
+      for(let k=0;k<per;k++){const x=k*step,im=(k+i)%2?back:faces[f++%faces.length];g.save();g.beginPath();g.roundRect(x,0,cw,ch,cw*.05);g.clip();g.drawImage(im,x,0,cw,ch);g.restore();
+        g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=1.5;g.beginPath();g.roundRect(x+.75,.75,cw-1.5,ch-1.5,cw*.05);g.stroke();}
+      rows.push({c,w});await new Promise(r=>setTimeout(r));}
+    return WSET={key,W,rows};})().finally(()=>{WSETP=null;});}
+// swap() changes the screen; dir 1 goes forward (cards move left), -1 goes back (cards move right)
+async function cardWipe(swap,dir=1){
+  if(RM()||document.hidden||!Element.prototype.animate){swap();return;}
+  while(WIPE)await WIPE;
+  let end;WIPE=new Promise(r=>end=r);const box=document.createElement('div');box.id='wipe';document.body.appendChild(box);   // the box also blocks taps until it's over
+  let swapped=false;const sw=()=>{if(!swapped){swapped=true;swap();}},wait=ms=>new Promise(r=>setTimeout(r,ms));
+  try{const set=await Promise.race([wipePrep(),wait(1200)]);if(!set)throw 0;WSET=null;
+    const n=set.rows.length,W=set.W,spread=(lo,hi)=>set.rows.map((_,i)=>lo+(hi-lo)*(n>1?i/(n-1):0)).sort(()=>sfxRand()-.5),In=spread(380,640),Out=spread(420,720),DR=1800,frame=()=>new Promise(r=>requestAnimationFrame(r));
+    // in: each row rushes on at its own speed, then drifts slowly while it covers the screen (long enough for a slow device to draw the next one)
+    const mv=set.rows.map(({c,w},i)=>{const m=(W-w)/2,x0=dir>0?W:-w,x1=dir>0?-w:W,p1=m+dir*W*.11,p2=m-dir*W*.21,D=In[i]+DR;box.appendChild(c);
+      const a=c.animate([{transform:`translateX(${x0}px)`,easing:'cubic-bezier(.2,.55,.55,.97)'},{transform:`translateX(${p1}px)`,offset:In[i]/D},{transform:`translateX(${p2}px)`}],{duration:D,fill:'both'});return {c,a,x1};});
+    SFX.play('wipe');await wait(Math.max(...In));sw();
+    for(let i=0;i<3;i++)await Promise.race([frame(),wait(400)]);   // the next screen has been drawn
+    // out: from wherever each row has drifted to
+    const xs=mv.map(({c})=>new DOMMatrix(getComputedStyle(c).transform).m41);
+    const out=mv.map(({c,a,x1},i)=>{const b=c.animate([{transform:`translateX(${xs[i]}px)`,easing:'cubic-bezier(.32,.14,.75,.6)'},{transform:`translateX(${x1}px)`}],{duration:Out[i],fill:'both'});a.cancel();return b.finished;});
+    await Promise.race([Promise.all(out),wait(2000)]);
+  }catch(e){if(e)console.error(e);sw();}
+  finally{box.remove();WIPE=null;end();setTimeout(()=>wipePrep().catch(()=>{}),S?4000:300);}
+}
+function toTitle(after){return cardWipe(()=>{showTitle();if(after)after();},-1);}
+function toStart(dir){return cardWipe(()=>{$('#title').style.display='none';showStart();},dir);}
+// The opening: waits for the picture to be ready, then black lifts, the logo arrives, and the buttons follow from top to bottom.
+let INTRO=null;
+function introEnd(){const t=$('#title'),k=$('#introblk');t.classList.remove('intro');if(k)k.remove();document.body.classList.remove('introgo');t.querySelectorAll('.tlogo').forEach(e=>e.style.animation='none');setTimeout(()=>wipePrep().catch(()=>{}),150);}
+function intro(){if(RM()||document.hidden){introEnd();return INTRO=Promise.resolve();}
+  const ready=Promise.all(['.hero','.tlogo'].map(q=>{const m=/url\("?(.*?)"?\)/.exec(getComputedStyle($('#title '+q)).backgroundImage);if(!m)return 0;const im=new Image();im.src=m[1];return im.decode().catch(()=>{});}));
+  return INTRO=Promise.race([ready,new Promise(r=>setTimeout(r,1500))]).then(()=>new Promise(done=>{let n=0;document.querySelectorAll('#title .tbtn').forEach(b=>{if(!b.hidden)b.style.setProperty('--i',n++);});
+    document.body.classList.add('introgo');let over=false;const fin=()=>{if(over)return;over=true;clearTimeout(t);removeEventListener('pointerdown',fin,true);removeEventListener('keydown',fin,true);introEnd();done();},t=setTimeout(fin,1900);
+    addEventListener('pointerdown',fin,true);addEventListener('keydown',fin,true);}));}   // any tap or key skips to the end
 function showTitle(){tmuteDraw();{const pb=document.getElementById('pzbar');if(pb)pb.classList.remove('show');}setEdClass(OPT.ed1?1:2);gameId++;try{UPD.titleCheck();}catch(e){}teardown();S=null;if(ONL.on)onlLeave();{const ob=document.getElementById('onlbtn');if(ob)ob.hidden=onlInApp();}{const sv=loadSave();$('#contbtn').hidden=!sv;$('#playbtn').classList.toggle('primary',!sv);if(sv)$('#contbtn').innerHTML=`Continue match<small>${RNAME[sv.S.pl[0].wiz]} vs ${sv.S.pl.slice(1).map(P=>RNAME[P.wiz]).join(', ')}</small>`;}document.body.classList.remove('shop');$('#start').style.display='none';$('#title').style.display='flex';setTimeout(()=>{const b=[...document.querySelectorAll('#title .tbtn')].find(e=>e.id!=='updbtn'&&!e.hidden&&e.offsetParent);if(b)b.focus();},50);}
 function exitGame(){try{window.close();}catch(e){}setTimeout(()=>openOv(`<h2>Thanks for playing!</h2><p>A browser tab can’t be closed by the page itself, so close this tab whenever you like. In the desktop and phone apps, Exit will quit the game.</p><div class="acts"><button class="btn" data-a="close">Back to title</button></div>`),300);}
 const APP_VERSION='__APP_VERSION__';
@@ -2630,11 +2697,11 @@ const UPD=(()=>{
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.state==='installing')setTimeout(()=>{if(S.state==='installing'){S.state='available';redraw();}},1500);});
   return {S,init,check,go,box,titleCheck};})();
 UPD.init().then(k=>{if(k)setTimeout(()=>UPD.titleCheck(),800);});   // check on start (the title screen re-checks whenever it opens)
-applyOpt();showTitle();
+applyOpt();showTitle();intro();
 /* First run: choose a language (existing players keep English without being asked). */
 function langSheet(first){const nav=(navigator.language||'').toLowerCase(),sug=first?(Object.keys(I18N.LANGS).find(k=>k!=='en'&&nav.startsWith(k))||'en'):I18N.lang;
   openOv(`<h2 data-noi18n>🌐 Language</h2><div class="acts langpick" data-noi18n>${Object.entries(I18N.LANGS).map(([k,n])=>`<button class="btn ${k===sug?'':'alt'}" data-a="setlang" data-v="${k}" lang="${I18N.BCP[k]||k}">${n}</button>`).join('')}</div>${first?'<p class="lbl" data-noi18n>You can change this later in Options.</p>':''}`);}
-if(!OPT.lang){if(OPT.tutAsked){OPT.lang='en';OPT.langAuto=true;saveOpt();}else setTimeout(()=>langSheet(true),300);}
+if(!OPT.lang){if(OPT.tutAsked){OPT.lang='en';OPT.langAuto=true;saveOpt();}else INTRO.then(()=>setTimeout(()=>langSheet(true),200));}
 </script>
 <script>
 /*PAD*/
