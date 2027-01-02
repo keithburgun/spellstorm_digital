@@ -1190,7 +1190,7 @@ const SFX={ctx:null,vol(){return OPT.muted?0:+(OPT.vol??0.5)},
  seq(k,n,gap){const g=Math.max(gap,((this.DUR[k]||.25)*1000)+30);for(let i=0;i<n;i++)setTimeout(()=>this.play(k),i*g);},
  play(k){if(!this.ctx||this.vol()<=0||this.mute)return;const now=performance.now();if((this.busy[k]||0)>now)return;this.busy[k]=now+(this.DUR[k]||.25)*1000;try{switch(k){
   case 'start':[392,523.3,659.3,784,1046.5].forEach((f,i)=>this.tone(f,.34-i*.02,'triangle',.085,i*.045));this.tone(196,.5,'sine',.12);this.tone(2093,.4,'sine',.03,.2);this.noise(.3,.05,.1,5000,13000);break;   // Play: a bright rising chord
-  case 'wipe':for(let i=0;i<16;i++)this.noise(.085,.13+.1*Math.sin(Math.PI*i/15),.03+i*.08+sfxRand()*.03,900+i*60,6500);this.noise(1.3,.1,0,200,1500);break;   // Card Wipe: cards riffling past
+  case 'wipe':for(let i=0;i<11;i++)this.noise(.085,.13+.1*Math.sin(Math.PI*i/10),.03+i*.08+sfxRand()*.03,900+i*60,6500);this.noise(.95,.1,0,200,1500);break;   // Card Wipe: cards riffling past
   case 'card':this.noise(.07,.35,0,1500,7000);break;
   case 'reveal':this.noise(.22,.22,0,400,3000);this.tone(330,.18,'triangle',.07,.02,520);break;
   case 'counter':this.tone(880,.12,'triangle',.11);this.tone(1320,.2,'triangle',.09,.08);break;
@@ -1944,7 +1944,7 @@ document.addEventListener('click',e=>{
   if(a==='reportsend'){sendReport();return;}
   if(a==='pzpick'){pickSel.pz=+b.dataset.i;drawSelect();return;}
   if(a==='pzgo'){closeOv();puzzleLaunch(+b.dataset.i);return;}
-  if(a==='pzlist'){closeOv();OPT.mode='puzzle';saveOpt();cardWipe(()=>{showTitle();$('#title').style.display='none';showStart();});return;}
+  if(a==='pzlist'){closeOv();OPT.mode='puzzle';saveOpt();cardWipe(()=>{showTitle();$('#title').style.display='none';showStart();},-1);return;}
   if(a==='pzhint'){const D=S&&S.puzzle&&PUZZLES[S.puzzle.id-1];if(D){const p=$('#sheet .pzgoal');if(p&&!$('#sheet .pzhint'))p.insertAdjacentHTML('afterend',`<p class="pzhint">💡 ${esc(D.hint)}</p>`);}return;}
   if(a==='tournew1'){const T=loadProf().tour;openOv(`<h2>Start a new tournament?</h2><p>Your current run${T?` (${T.wins||0}/7 defeated)`:''} will end, and the match in progress counts as a loss.</p><div class="acts"><button class="btn" data-a="tournew2" style="background:var(--hp)">End this run</button><button class="btn alt" data-a="close">Keep playing</button></div>`);return;}
   if(a==='tournew2'){const P=loadProf();if(P.tour){P.games=(P.games||0)+1;P.tour=null;saveProf(P);}clearSave();closeOv();drawSelect();toast('Tournament ended. Start a new one whenever you like.');return;}
@@ -1963,7 +1963,7 @@ document.addEventListener('click',e=>{
   if(a==='zoomi'){const c=pending.req.items[+b.dataset.i];preview(c,`<button class="btn" data-a="openpick">Back to choices</button>`);return;}
   if(a==='pickok'){const r=pending.req;if(sel.length<r.min||sel.length>r.max)return;answer(sel.map(i=>r.items[i]));return;}
   if(a==='again'){closeOv();launch();return;}
-  if(a==='restart'){closeOv();toStart();return;}
+  if(a==='restart'){closeOv();toStart(-1);return;}
   if(a==='tile'){const w=b.dataset.w,r=b.dataset.r;if(r==='opp'&&(OPT.mode||'duel')!=='duel'){const need=selNeed();const L=pickSel.opps=(pickSel.opps||[]).filter(x=>x!==pickSel.me);const i=L.indexOf(w);if(i>=0)L.splice(i,1);else{L.push(w);while(L.length>need)L.shift();}}else{pickSel[r]=w;if(r==='me'&&pickSel.opps)pickSel.opps=pickSel.opps.filter(x=>x!==w);}drawSelect();return;}
   if(a==='readwiz'){wizCard(b.dataset.w);return;}
   if(a==='launch'){launch();return;}
@@ -2590,7 +2590,7 @@ function tmuteDraw(){const b=document.getElementById('tmute');if(!b)return;const
 // Rows of Spell cards (every other one face-down) sweep across from right to left in one go, tilted, each row a little faster than
 // the one above. While they cover everything, the screen underneath is switched. Each row is drawn ahead of time as one picture, so the wipe only moves pictures.
 let PLAYT=0,WIPE=null,WSET=null,WSETP=null;
-const WTILT=20,WHOLD=.36;
+const WTILT=10,WHOLD=.12;
 const wipeKey=()=>innerWidth+'x'+innerHeight+(I18N.lang||'')+(OPT.ed1?1:2);
 function wipeImg(id){const e=document.createElement('i');e.className='card ci-'+id;e.style.cssText='position:fixed;left:-999px;visibility:hidden';document.body.appendChild(e);
   const m=/url\("?(.*?)"?\)/.exec(getComputedStyle(e).backgroundImage);e.remove();if(!m)return Promise.resolve(null);const im=new Image();im.src=m[1];return im.decode().then(()=>im,()=>null);}
@@ -2598,34 +2598,36 @@ function wipePrep(){if(WSET&&WSET.key===wipeKey())return Promise.resolve(WSET);i
   return WSETP=(async()=>{const key=wipeKey(),W=innerWidth,H=innerHeight,A=WTILT*Math.PI/180,S0=Math.ceil(W*Math.cos(A)+H*Math.sin(A)),T=Math.ceil(W*Math.sin(A)+H*Math.cos(A));   // S0 x T: the tilted area that covers the screen
     const n=Math.ceil(T/(H/(H>W?5.6:3.8))),ch=Math.ceil(T/n*1.1),cw=Math.round(ch/1.4),step=Math.round(cw*.94);
     // speeds in screen-widths per second, top row slowest. All rows start together; each is long enough to cover the screen from the moment the slowest arrives until WHOLD later
-    const V=[...Array(n)].map((_,i)=>1.9*(1+.42*(n>1?i/(n-1):0))),cover=1/V[0]+WHOLD;
+    const V0=1.9*(W*.94+H*.342)/S0,V=[...Array(n)].map((_,i)=>V0*(1+.42*(n>1?i/(n-1):0))),cover=1/V[0]+WHOLD;
     const ids=STORM_IDS.slice().sort(()=>sfxRand()-.5).slice(0,12);const [back,...fr]=await Promise.all(['back',...ids].map(wipeImg));const faces=fr.filter(Boolean);if(!back||!faces.length)throw 0;
     const q=Math.min(devicePixelRatio||1,W>1000?1:1.5),rows=[];
-    for(let i=0;i<n;i++){const per=Math.ceil((V[i]*S0*(cover+.16*(1-i/n))-cw)/step)+1,c=document.createElement('canvas'),w=step*(per-1)+cw;c.width=Math.round(w*q);c.height=Math.round(ch*q);c.style.cssText=`width:${w}px;height:${ch}px;top:${Math.round(T/n*(i+.5)-ch/2)}px`;
+    for(let i=0;i<n;i++){const per=Math.ceil((V[i]*S0*(cover+.06*(1-i/n))-cw)/step)+1,c=document.createElement('canvas'),w=step*(per-1)+cw;c.width=Math.round(w*q);c.height=Math.round(ch*q);c.style.cssText=`width:${w}px;height:${ch}px;top:${Math.round(T/n*(i+.5)-ch/2)}px`;
       const g=c.getContext('2d');g.scale(q,q);g.imageSmoothingQuality='high';
       for(let k=0;k<per;k++){const x=k*step,im=(k+i)%2?back:faces[((k>>1)+i*5)%faces.length];g.save();g.beginPath();g.roundRect(x,0,cw,ch,cw*.05);g.clip();g.drawImage(im,x,0,cw,ch);g.restore();
         g.strokeStyle='rgba(0,0,0,.55)';g.lineWidth=1.5;g.beginPath();g.roundRect(x+.75,.75,cw-1.5,ch-1.5,cw*.05);g.stroke();}
       rows.push({c,w,ms:(S0+w)/(V[i]*S0)*1000});await new Promise(r=>setTimeout(r));}
     return WSET={key,W,H,S0,T,rows,at:1000/V[0]};})().finally(()=>{WSETP=null;});}
-// swap() changes the screen
-async function cardWipe(swap){
+// swap() changes the screen. dir 1 (going forward): the rows slope down to the right; -1 (going back): they slope up
+async function cardWipe(swap,dir=1){
   if(RM()||document.hidden||!Element.prototype.animate){swap();return;}
   while(WIPE)await WIPE;
   let end;WIPE=new Promise(r=>end=r);const box=document.createElement('div');box.id='wipe';document.body.appendChild(box);   // the box also blocks taps until it's over
   let swapped=false;const sw=()=>{if(!swapped){swapped=true;swap();}},wait=ms=>new Promise(r=>setTimeout(r,ms));
   try{const set=await Promise.race([wipePrep(),wait(1200)]);if(!set)throw 0;WSET=null;
     const tilt=document.createElement('div'),frame=()=>Promise.race([new Promise(r=>requestAnimationFrame(r)),wait(400)]);
-    tilt.style.cssText=`position:absolute;left:${(set.W-set.S0)/2}px;top:${(set.H-set.T)/2}px;width:${set.S0}px;height:${set.T}px;transform:rotate(-${WTILT}deg)`;box.appendChild(tilt);
+    tilt.style.cssText=`position:absolute;left:${(set.W-set.S0)/2}px;top:${(set.H-set.T)/2}px;width:${set.S0}px;height:${set.T}px;transform:rotate(${dir*WTILT}deg)`;
+    // the game's background waits behind the cards, already drawn, so a slow device shows that and never the old screen again
+    const bd=document.createElement('div'),bs=getComputedStyle(document.body);bd.style.cssText='position:absolute;inset:0;opacity:.01;will-change:opacity';bd.style.backgroundColor='#07050d';bd.style.backgroundImage=bs.backgroundImage;bd.style.backgroundSize='cover';bd.style.backgroundPosition='center 30%';box.append(bd,tilt);
     const mv=set.rows.map(({c,w,ms})=>{tilt.appendChild(c);return c.animate([{transform:`translateX(${set.S0}px)`},{transform:`translateX(${-w}px)`}],{duration:ms,fill:'both'}).finished;});
     SFX.play('wipe');await wait(set.at+10);
-    box.style.background='#07050d';await frame();await frame();   // behind the cards, so a slow device never shows the old screen again
-    sw();for(let i=0;i<3;i++)await frame();box.style.background='';
+    bd.style.opacity=1;await frame();await frame();
+    sw();for(let i=0;i<3;i++)await frame();bd.animate([{opacity:1},{opacity:0}],{duration:90,fill:'both'});
     await Promise.race([Promise.all(mv),wait(2500)]);
   }catch(e){if(e)console.error(e);sw();}
   finally{box.remove();WIPE=null;end();setTimeout(()=>wipePrep().catch(()=>{}),S?4000:300);}
 }
-function toTitle(after){return cardWipe(()=>{showTitle();if(after)after();});}
-function toStart(){return cardWipe(()=>{$('#title').style.display='none';showStart();});}
+function toTitle(after){return cardWipe(()=>{showTitle();if(after)after();},-1);}
+function toStart(dir){return cardWipe(()=>{$('#title').style.display='none';showStart();},dir);}
 // The opening: waits for the picture to be ready, then black lifts, the logo arrives, and the buttons follow from top to bottom.
 let INTRO=null;
 function introEnd(){const t=$('#title'),k=$('#introblk');t.classList.remove('intro');if(k)k.remove();document.body.classList.remove('introgo');t.querySelectorAll('.tlogo').forEach(e=>e.style.animation='none');setTimeout(()=>wipePrep().catch(()=>{}),150);}
