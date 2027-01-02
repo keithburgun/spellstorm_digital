@@ -4359,7 +4359,7 @@ function placeCoach(co,tg){const lw=$('#logwrap'),lr=lw&&lw.offsetParent?lw.getB
   Object.assign(co.style,{left:left+'px',width:w+'px',height:h+'px',top:y+'px',bottom:''});co.dataset.dock=dock;}
 function fitCoachText(co){const tx=co.querySelector('.ctext');if(!tx)return;tx.style.fontSize='';let s=1;while(tx.scrollHeight>tx.clientHeight+1&&s>.66){s-=.05;tx.style.fontSize=s+'em';}}
 /* ---------- sounds: tiny, synthesized, license-free ---------- */
-let _sfxs=12345;const sfxRand=()=>{_sfxs=(_sfxs*1103515245+12345)&0x7fffffff;return _sfxs/0x7fffffff;};
+let _sfxs=Date.now()%2147483647;const sfxRand=()=>{_sfxs=(_sfxs*1103515245+12345)&0x7fffffff;return _sfxs/0x7fffffff;};
 const SFX={ctx:null,vol(){return OPT.muted?0:+(OPT.vol??0.5)},
  init(){if(!this.ctx){try{this.ctx=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(this.ctx&&this.ctx.state==='suspended')this.ctx.resume();},
  tone(f,d,type,g,t0=0,slide=0){const c=this.ctx,t=c.currentTime+t0,o=c.createOscillator(),a=c.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);
